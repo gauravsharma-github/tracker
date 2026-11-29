@@ -7,7 +7,7 @@
 //   { op: 'remove',     coll, ids: [] }
 //   { op: 'settings',   patch }
 (function (TI) {
-  const COLLECTIONS = ['projects', 'subjects', 'nodes', 'sessions', 'cards', 'reviews', 'notes', 'blocks', 'attachments', 'stages', 'mcqs', 'quizzes', 'sources'];
+  const COLLECTIONS = ['projects', 'subjects', 'nodes', 'sessions', 'cards', 'reviews', 'notes', 'blocks', 'attachments', 'stages', 'mcqs', 'quizzes', 'sources', 'tags', 'roadmaps', 'rmsteps', 'rmchapters'];
   const clone = (o) => JSON.parse(JSON.stringify(o));
 
   function apply(db, op) {

@@ -6,7 +6,7 @@
 
   const state = {
     ready: false, rev: 0,
-    projects: [], subjects: [], nodes: [], sessions: [], cards: [], reviews: [], notes: [], blocks: [], attachments: [], stages: [], mcqs: [], quizzes: [], sources: [],
+    projects: [], subjects: [], nodes: [], sessions: [], cards: [], reviews: [], notes: [], blocks: [], attachments: [], stages: [], mcqs: [], quizzes: [], sources: [], tags: [], roadmaps: [], rmsteps: [], rmchapters: [],
     settings: {}, account: {},
     ui: Object.assign({ expandedSubjects: {}, expandedNodes: {}, dashFilter: 'all', notesFilter: 'all', notesQuery: '', insightsRange: 'week', insightsScope: 'project', shareOpts: null }, TI.storage.get('ui', {})),
   };
@@ -87,19 +87,20 @@
   // ---------------- Actions ----------------
   const actions = {
     async boot() {
-      api.onRemoteData((d) => { Object.assign(state, d); ['stages', 'mcqs', 'quizzes', 'sources'].forEach((k) => { if (!state[k]) state[k] = []; }); bump(); actions.migrateStages(); });
+      api.onRemoteData((d) => { Object.assign(state, d); ['stages', 'mcqs', 'quizzes', 'sources', 'tags', 'roadmaps', 'rmsteps', 'rmchapters'].forEach((k) => { if (!state[k]) state[k] = []; }); bump(); actions.migrateStages(); TI.tags.ensure(); });
       const d = await api.loadAll();
       Object.assign(state, d, { ready: true });
-      ['stages', 'mcqs', 'quizzes', 'sources'].forEach((k) => { if (!state[k]) state[k] = []; });
+      ['stages', 'mcqs', 'quizzes', 'sources', 'tags', 'roadmaps', 'rmsteps', 'rmchapters'].forEach((k) => { if (!state[k]) state[k] = []; });
       bump();
       actions.migrateStages();
+      TI.tags.ensure();
     },
     // Reload everything from the current backend (after connecting / disconnecting a Google Sheet)
     async reload() {
       const d = await api.loadAll();
       TI.ops.COLLECTIONS.forEach((c) => { state[c] = []; });
       Object.assign(state, d, { ready: true });
-      ['stages', 'mcqs', 'quizzes', 'sources'].forEach((k) => { if (!state[k]) state[k] = []; });
+      ['stages', 'mcqs', 'quizzes', 'sources', 'tags', 'roadmaps', 'rmsteps', 'rmchapters'].forEach((k) => { if (!state[k]) state[k] = []; });
       if (TI.timer && TI.timer.state.subjectId && !sel.subject(TI.timer.state.subjectId)) TI.timer.reset();
       bump();
     },
@@ -120,7 +121,8 @@
     // ---- Projects ----
     addProject({ name, category = 'custom', color = TI.config.palette[0], templateId = null }) {
       const now = Date.now();
-      const p = { id: U.uid('p_'), name: name.trim() || 'Untitled', category, color, templateId, order: nextOrder(state.projects), createdAt: now, updatedAt: now, archived: false };
+      const catTag = { exam: 'tg-exam', programming: 'tg-programming', medical: 'tg-medical' }[category];
+      const p = { id: U.uid('p_'), name: name.trim() || 'Untitled', category, color, templateId, order: nextOrder(state.projects), createdAt: now, updatedAt: now, archived: false, tags: catTag && state.tags.some((t) => t.id === catTag) ? [catTag] : [] };
       state.projects.push(p); bump(); api.create('projects', p).catch(fail);
       return p;
     },
@@ -135,6 +137,8 @@
       dropAttachments((a) => sids.has(a.subjectId));
       drop('nodes', (n) => sids.has(n.subjectId));
       drop('sources', (x) => x.projectId === id);
+      { const pname = (sel.project(id) || {}).name; const st = state.rmsteps.filter((x) => x.projectId === id); st.forEach((x) => { x.projectId = null; if (!x.title && pname) x.title = pname; }); if (st.length) api.updateMany('rmsteps', st.map((x) => ({ id: x.id, projectId: null, title: x.title }))).catch(fail); }
+      { const ch = state.rmchapters.filter((c) => sids.has(c.subjectId)); ch.forEach((c) => { c.subjectId = null; c.nodeId = null; }); if (ch.length) api.updateMany('rmchapters', ch.map((c) => ({ id: c.id, subjectId: null, nodeId: null }))).catch(fail); }
       drop('stages', (l) => sids.has(l.subjectId));
       drop('mcqs', (m) => sids.has(m.subjectId));
       drop('quizzes', (q) => sids.has(q.subjectId));
@@ -221,6 +225,24 @@
       return created;
     },
     updateNode(id, patch) { const n = sel.node(id); if (!n) return; Object.assign(n, patch); touchSubject(n.subjectId); bump(); api.update('nodes', id, patch).catch(fail); },
+    // ---- Generic records (tags, roadmaps, roadmap steps / chapters) ----
+    addItems(coll, items) {
+      const now = Date.now(); const list = items.map((x, i) => ({ id: x.id || U.uid(coll.slice(0, 2) + '_'), createdAt: now + i, ...x }));
+      state[coll].push(...list); bump(); if (list.length) api.createMany(coll, list).catch(fail); return list;
+    },
+    patchItem(coll, id, patch) {
+      const x = state[coll].find((r) => r.id === id); if (!x) return null;
+      Object.assign(x, patch); if (coll === 'roadmaps') x.updatedAt = Date.now(); bump();
+      api.update(coll, id, coll === 'roadmaps' ? { ...patch, updatedAt: x.updatedAt } : patch).catch(fail); return x;
+    },
+    patchMany(coll, patches) {
+      patches.forEach((p) => { const x = state[coll].find((r) => r.id === p.id); if (x) Object.assign(x, p); });
+      bump(); if (patches.length) api.updateMany(coll, patches).catch(fail);
+    },
+    removeItems(coll, ids) {
+      const set = new Set(ids); state[coll] = state[coll].filter((x) => !set.has(x.id)); bump();
+      if (ids.length) api.remove(coll, ids).catch(fail);
+    },
     // ---- Study sources of a project (links to courses, videos, docs, books) ----
     addSources(projectId, list) {
       const now = Date.now(); let order = state.sources.filter((x) => x.projectId === projectId).reduce((m, x) => Math.max(m, x.order || 0), 0) + 1;

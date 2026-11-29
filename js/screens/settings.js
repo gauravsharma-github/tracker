@@ -129,6 +129,8 @@
             </div>`}
             <div class="set-group-title">Sync &amp; backup</div>
             <div class="set-group">${sheetsRows()}</div>
+            <div class="set-group-title">Organise</div>
+            <div class="set-group"><div class="set-row click" data-act="tags-manage">${U.icon('sell')}<div class="txt"><div class="ttl">Tags</div><div class="sub">${U.plural(state.tags.length, 'tag')} · group projects on the Dashboard and in Roadmaps</div></div>${U.icon('chevron_right')}</div></div>
             <div class="set-group-title">AI</div>
             <div class="set-group" id="set-ai">${aiRows()}</div>
             <div class="set-group-title">Attachments (GitHub)</div>
@@ -200,6 +202,7 @@
       'sheet-link': () => TI.sync.copySetupLink(),
       'sheet-disconnect': () => TI.sync.disconnect(),
       'gh-setup': () => TI.attach.setupGithub(),
+      'tags-manage': () => TI.tags.manage(),
       'ai-check': () => { aiForce = true; TI.store.bump(); },
       'ai-level': (el) => actions.updateSettings({ aiLevel: el.dataset.v }),
       'ai-count': (el) => actions.updateSettings({ aiCount: +el.dataset.v }),

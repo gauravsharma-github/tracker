@@ -79,6 +79,8 @@ When the token expires, uploads and downloads say *GitHub rejected the token*: g
 
 Edit `Code.gs`, save, then **Deploy › Manage deployments → ✏️ (edit) → Version: New version → Deploy**. Editing the existing deployment keeps the same `/exec` URL, so your devices stay connected. (A brand-new deployment would give a new URL.)
 
+**Updating to version 7** (adds `tags`, `roadmaps`, `rmsteps` and `rmchapters` tabs and the projects' `tags` column): same four steps as below. Optional – with older versions tags and roadmaps still sync through the script's generic handling (kept in the `extra` column); after updating, their rows move into proper columns as they are next saved.
+
 **Updating to version 6** (adds a `sources` tab for each project's study links): same four steps as below. Optional – with older versions sources still sync through the script's generic handling.
 
 **Updating to version 5** (adds `mcqs` and `quizzes` tabs for the quiz questions and attempts, and the project's quiz length): same four steps as below. Version 5 includes everything in versions 3 and 4.

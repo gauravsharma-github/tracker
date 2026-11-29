@@ -18,11 +18,11 @@
  * "@OnlyCurrentDoc" limits the script to this one spreadsheet.
  */
 
-var BACKEND_VERSION = 6;
+var BACKEND_VERSION = 7;
 
 // Column types: s = text, n = number, t = timestamp (ms), b = true/false, j = JSON text
 var SCHEMA = {
-  projects: [['id', 's'], ['name', 's'], ['category', 's'], ['color', 's'], ['templateId', 's'], ['order', 'n'], ['archived', 'b'], ['createdAt', 't'], ['updatedAt', 't'], ['quizLen', 'n']],
+  projects: [['id', 's'], ['name', 's'], ['category', 's'], ['color', 's'], ['templateId', 's'], ['order', 'n'], ['archived', 'b'], ['createdAt', 't'], ['updatedAt', 't'], ['quizLen', 'n'], ['tags', 'j']],
   subjects: [['id', 's'], ['projectId', 's'], ['name', 's'], ['color', 's'], ['order', 'n'], ['createdAt', 't']],
   nodes: [['id', 's'], ['subjectId', 's'], ['parentId', 's'], ['title', 's'], ['done', 'b'], ['doneAt', 't'], ['due', 's'], ['order', 'n'], ['createdAt', 't'], ['stage', 'n'], ['stageDue', 's']],
   sessions: [['id', 's'], ['projectId', 's'], ['subjectId', 's'], ['nodeId', 's'], ['start', 't'], ['duration', 'n'], ['mode', 's'], ['manual', 'b']],
@@ -36,12 +36,17 @@ var SCHEMA = {
   // v5: quiz questions (multiple choice) and quiz attempts for the Learn / Revision 1 / Revision 2 stages
   // v6: study sources (links) of each project
   sources: [['id', 's'], ['projectId', 's'], ['name', 's'], ['url', 's'], ['note', 's'], ['order', 'n'], ['createdAt', 't'], ['updatedAt', 't']],
+  // v7: tags (a project can have several) and roadmaps → steps (same phase = in parallel) → chapters
+  tags: [['id', 's'], ['name', 's'], ['color', 's'], ['icon', 's'], ['order', 'n'], ['createdAt', 't']],
+  roadmaps: [['id', 's'], ['name', 's'], ['description', 's'], ['color', 's'], ['tags', 'j'], ['targetDate', 's'], ['order', 'n'], ['createdAt', 't'], ['updatedAt', 't']],
+  rmsteps: [['id', 's'], ['roadmapId', 's'], ['title', 's'], ['projectId', 's'], ['phase', 'n'], ['order', 'n'], ['note', 's'], ['createdAt', 't']],
+  rmchapters: [['id', 's'], ['roadmapId', 's'], ['stepId', 's'], ['title', 's'], ['subjectId', 's'], ['nodeId', 's'], ['order', 'n'], ['createdAt', 't']],
   mcqs: [['id', 's'], ['nodeId', 's'], ['subjectId', 's'], ['q', 's'], ['options', 'j'], ['correct', 'n'], ['why', 's'], ['createdAt', 't'], ['updatedAt', 't']],
   quizzes: [['id', 's'], ['nodeId', 's'], ['subjectId', 's'], ['projectId', 's'], ['stage', 'n'], ['score', 'n'], ['total', 'n'], ['passed', 'b'], ['at', 't'], ['answers', 'j']],
   stages: [['id', 's'], ['nodeId', 's'], ['subjectId', 's'], ['projectId', 's'], ['stage', 'n'], ['result', 's'], ['at', 't'], ['early', 'b'], ['toStage', 'n'], ['prevStage', 'n'], ['prevDue', 's'], ['prevDone', 'b'], ['prevDoneAt', 't'], ['quizScore', 'n'], ['quizTotal', 'n'], ['noquiz', 'b']],
 };
 var SETTINGS_TAB = 'settings';
-var NULLABLE = { parentId: 1, nodeId: 1, templateId: 1, due: 1, until: 1, stageDue: 1, prevDue: 1 };
+var NULLABLE = { parentId: 1, nodeId: 1, templateId: 1, due: 1, until: 1, stageDue: 1, prevDue: 1, projectId: 1, subjectId: 1, targetDate: 1 };
 var TIME_TEXT = { start: 1, end: 1 };
 var MAX_CELL = 49000;
 

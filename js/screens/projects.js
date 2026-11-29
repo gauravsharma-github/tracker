@@ -9,7 +9,7 @@
     return `<div class="proj-row ${p.archived ? 'archived' : ''}" style="--c:${p.color}">
       ${TI.ui.ring(st.projectRatio(state, p.id), p.color, { size: 52, stroke: 5 })}
       <div class="grow" style="min-width:0"><div class="row" style="gap:8px"><b class="ellipsis">${U.esc(p.name)}</b>${active ? '<span class="badge blue">Active</span>' : ''}${p.archived ? '<span class="badge">Archived</span>' : ''}</div>
-        <div class="small muted">${catOf(p.category).label} · ${U.plural(sel.subjects(p.id).length, 'subject')} · ${U.fmtDur(st.projectTime(state, p.id), { noDays: true })} studied</div></div>
+        <div class="small muted">${TI.tags.ofProject(p).length ? TI.tags.ofProject(p).map((t) => U.esc(t.name)).join(', ') : catOf(p.category).label} · ${U.plural(sel.subjects(p.id).length, 'subject')} · ${U.fmtDur(st.projectTime(state, p.id), { noDays: true })} studied</div></div>
       ${!active && !p.archived ? `<button class="btn sm" data-act="proj-open" data-id="${p.id}">Open</button>` : ''}
       <button class="icon-btn muted" data-act="proj-menu" data-id="${p.id}" aria-label="More">${U.icon('more_vert')}</button>
     </div>`;

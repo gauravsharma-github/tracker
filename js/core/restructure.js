@@ -76,6 +76,11 @@
     (state.stages || []).filter((x) => set.has(x.nodeId)).forEach((x) => t.patch('stages', x, { subjectId: toSubjectId, projectId: toProjectId }));
     (state.mcqs || []).filter((x) => set.has(x.nodeId)).forEach((x) => t.patch('mcqs', x, { subjectId: toSubjectId }));
     (state.quizzes || []).filter((x) => set.has(x.nodeId)).forEach((x) => t.patch('quizzes', x, { subjectId: toSubjectId, projectId: toProjectId }));
+    // roadmap chapters linked to these topics, or to the whole subject that became a unit
+    (state.rmchapters || []).forEach((x) => {
+      if (x.nodeId && set.has(x.nodeId)) t.patch('rmchapters', x, { subjectId: toSubjectId });
+      else if (!x.nodeId && fromSubjectId && x.subjectId === fromSubjectId) t.patch('rmchapters', x, { subjectId: toSubjectId, nodeId: subjectLevelNodeId || null });
+    });
   }
   const touch = (t, pid) => { const p = sel.project(pid); if (p) t.patch('projects', p, { updatedAt: Date.now() }); };
 
@@ -157,6 +162,7 @@
       const own = (x) => x.nodeId === n.id;
       ['sessions', 'notes', 'attachments', 'blocks'].forEach((c) => (state[c] || []).filter(own).forEach((x) => t.patch(c, x, { nodeId: null })));
       state.cards.filter(own).forEach((x) => t.patch('cards', x, { nodeId: null }));
+      (state.rmchapters || []).filter(own).forEach((x) => t.patch('rmchapters', x, { nodeId: null, subjectId: s.id }));
       t.remove('nodes', n);
     } else {
       // a single topic: the subject gets one topic of the same name, keeping its stages, quizzes, cards and files

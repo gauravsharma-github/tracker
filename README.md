@@ -118,6 +118,8 @@ Breakpoints live in `css/desktop.css` and `js/core/layout.js`.
 ## Features
 
 - **Exams & projects:** switch between them from the pill at the top (or the sidebar). Each has subjects with their own colour.
+- **Tags:** a project can have several tags (Salesforce, Siebel, Pega, Python, ML, Generative AI, Agentic AI, Claude, Prerequisites, Exam, Programming, Medical to start with – add your own in the project form or **Settings › Tags**, where you can also rename, recolour or delete them). Pick them in the project's edit form. The Dashboard has a row of tag chips to show only one tag's projects (or *No tag*). Old categories became tags automatically. Tags travel with shared projects and roadmaps by name.
+- **Roadmaps** (sidebar, below Dashboard; on phones a button on the Dashboard): the big plan for a skill, as tiles with progress, the current step, a strip of every step and the time studied, filtered by tag. A roadmap is **phases** in order; each phase holds one or more **steps** that run side by side; each step is an area – usually one of your projects, or a *planned* project that doesn't exist yet – with **chapters** (its scope) that link to a subject, or to any unit or topic. Progress comes from your own ticks: a chapter's % is its subject/unit/topic, a step's % the average of its linked chapters (or its project when no chapter is linked), the roadmap's % the average of its steps. The first unfinished phase is marked **Now** – the order is a guide, nothing is locked. Start from a **ready-made** roadmap (Salesforce Architect, Generative AI Engineer, Agentic AI, Claude, Python Developer, Prerequisites, Siebel to Salesforce, Pega System Architect – steps are linked to your projects with matching names, chapters to matching subjects), **start empty**, or **import JSON**. Everything is editable: add steps (in parallel or as a new phase), move steps between phases or left/right, move phases up/down, link or unlink projects, **Create this project** for a planned step (its chapters become the new project's subjects, and it gets the roadmap's tags), add/rename/reorder/link chapters (with search across subjects, units and topics), **Create as a subject** for one chapter. ⋮ on a roadmap: edit (name, description, target date, tags, colour), duplicate, export JSON, delete (your projects are never touched). Moving topics or subjects around (Move to…) keeps chapter links; deleting a linked subject shows *Link missing – relink*; deleting a project turns its steps back into planned steps.
 - **Multi-level syllabus:** subject › unit › chapter › topic, any depth. Progress rolls up at every level (leaf topics done ÷ total). Tick a parent to complete everything under it. Each topic has due dates, notes, reorder, rename, delete and “study this now”. Add one topic or paste a whole indented outline.
 - **Dashboard (all projects):** every exam/project as a tile, **most recently updated first** (any edit counts: ticking a topic, a study session, a note, a card review, an attachment…). Each tile shows completion %, topics done, total and today's time, a 14-day chart, streak, subjects, cards/topics due and files. Sort by Recent, Progress or Name; totals for today, last 7 days, streak, topics done and due items on top. Click a tile to open it.
 - **Five stages per topic:** every topic has five ticks in a row – Learn → Revision 1 (next day) → Revision 2 (7 days later) → Interview test (7 days later) → Re-practice (7 days later). Hover a tick to see its name and date. Each tick is 20% of the topic; a topic counts as *mastered* only after all five. The next tick gets an amber ring when it's due today and a red ring when overdue; due stages count in "topics due" and the Due filter. Ticking a stage before its date asks you first. The interview test runs the topic's own flashcards (link cards to a topic in the card editor, or **⋮ › Interview cards**) and records **Pass** (Re-practice in 7 days), **Shaky** (test again in 3 days) or **Fail** (back to Revision 2). Click the last filled tick, or **⋮ › Undo last stage**, to undo; **⋮ › Stage history** lists every tick with its date. A unit's tick marks *Learn* done for all its not-started topics. Topics ticked before this feature became *Learn done* on the day you ticked them, with their Revision 1s spread at most 5 a day.
@@ -163,11 +165,14 @@ js/
     storage.js             localStorage with in-memory fallback
     seed.js                Demo data
     templates-data.js      Template library (indented outlines)
+    roadmap-templates.js   Ready-made roadmaps (phases → steps → chapters, with words to match your projects)
   core/
     store.js               State, selectors, actions (optimistic updates → api)
     stats.js               Progress roll-up, time per node/subject/day, streaks, due items
     srs.js                 Spaced-repetition scheduling
     outline.js             Parser for pasted outlines / AI output and flashcard lists
+    tags.js                Tags: starter set, migration from categories, picker, Settings › Tags
+    roadmaps.js            Roadmap progress, create from template / JSON, export, step & chapter edits
     timer.js               Pomodoro / stopwatch engine (persists across reloads)
     sound.js               Alarm, reminder and ambient sounds (Web Audio, no files)
     router.js, theme.js, layout.js, reminders.js, util.js
@@ -175,7 +180,7 @@ js/
                            syllabus tree, timer card, wallpapers, sync (Google Sheet UI),
                            attachments (icons, upload, manage, GitHub set-up),
                            template-share (JSON export, share links), sidebar / bottom tabs
-  screens/                 overview (Dashboard: all projects), dashboard (project view), subject,
+  screens/                 overview (Dashboard: all projects), roadmaps (list + one roadmap), dashboard (project view), subject,
                            focus, flipclock, flashcards, study, notes, schedule, insights,
                            templates, share, share-template, import (share links),
                            viewer (PDF / audio tab), projects, settings, pro
@@ -215,10 +220,14 @@ Collections: `projects`, `subjects`, `nodes`, `sessions`, `cards`, `reviews`, `n
 ### Data model
 
 ```
-project  { id, name, category: exam|programming|medical|custom, color, templateId, order, archived, createdAt, updatedAt }   // updatedAt: last edit anywhere in it
+project  { id, name, category: exam|programming|medical|custom, tags: [tagId], color, templateId, quizLen, order, archived, createdAt, updatedAt }   // updatedAt: last edit anywhere in it
 subject  { id, projectId, name, color, order, createdAt }
 node     { id, subjectId, parentId|null, title, stage: 0–5, stageDue: 'YYYY-MM-DD'|null, done (= mastered), doneAt, due: 'YYYY-MM-DD'|null, order, createdAt }   // syllabus tree
 source   { id, projectId, name, url, note, order, createdAt, updatedAt }   // study sources (links)
+tag      { id, name, color, icon, order, createdAt }   // project.tags / roadmap.tags hold tag ids
+roadmap  { id, name, description, color, tags: [tagId], targetDate|null, order, createdAt, updatedAt }
+rmstep   { id, roadmapId, title, projectId|null (null = planned), phase: 1… (same phase = in parallel), order, note, createdAt }
+rmchapter { id, roadmapId, stepId, title, subjectId|null, nodeId|null (a unit or topic), order, createdAt }
 mcq      { id, nodeId, subjectId, q, options: [2–6], correct: index, why, createdAt, updatedAt }   // quiz questions
 quiz     { id, nodeId, subjectId, projectId, stage: 1–3, score, total, passed, at, answers: [{ id, pick, ok }] }   // quiz attempts
 stage    { id, nodeId, subjectId, projectId, stage: 1–5, result: ''|pass|shaky|fail, at, early, toStage, prevStage, prevDue, prevDone, prevDoneAt }   // one per tick (history, undo, heatmap)

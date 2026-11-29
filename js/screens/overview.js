@@ -28,7 +28,7 @@
   function tile(p, f, isActive) {
     const cat = catOf(p.category); const max = Math.max(...f.days, 1);
     return `<div class="pj-tile ${isActive ? 'is-active' : ''}" style="--c:${p.color}" data-act="ov-open" data-id="${p.id}" tabindex="0" role="button" aria-label="Open ${U.esc(p.name)}">
-      <div class="pj-top"><span class="pj-cat">${U.icon(cat.icon, 'xs')}${cat.label}</span>${isActive ? '<span class="badge blue">Current</span>' : ''}<span class="grow"></span>
+      <div class="pj-top"><span class="pj-tags">${TI.tags.ofProject(p).length ? TI.tags.chips(TI.tags.ofProject(p), 2) : `<span class="pj-cat">${U.icon(cat.icon, 'xs')}${cat.label}</span>`}</span>${isActive ? '<span class="badge blue">Current</span>' : ''}<span class="grow"></span>
         <button class="icon-btn sm muted" data-act="ov-menu" data-id="${p.id}" aria-label="More for ${U.esc(p.name)}">${U.icon('more_vert')}</button></div>
       <div class="pj-main">${TI.ui.ring(f.ratio, p.color, { size: 76, stroke: 7, label: `<span style="font-size:14px">${U.pctInt(f.ratio)}</span>` })}
         <div class="grow" style="min-width:0"><div class="pj-name">${U.esc(p.name)}</div><div class="small muted">${f.updated ? `Updated ${U.timeAgo(f.updated).toLowerCase()}` : 'Not started'}</div></div></div>
@@ -54,7 +54,18 @@
       const all = sel.projects(true);
       if (!all.length) return TI.screens.project.welcome();
       const current = sel.activeProject();
-      const open = all.filter((p) => !p.archived); const archived = all.filter((p) => p.archived);
+      const openAll = all.filter((p) => !p.archived); const archived = all.filter((p) => p.archived);
+      // tag filter (state.ui.ovTag: '' = all, '_none' = untagged)
+      let ftag = state.ui.ovTag || ''; if (ftag && ftag !== '_none' && !TI.tags.byId(ftag)) ftag = '';
+      const hasTag = (p) => (ftag === '_none' ? !(p.tags || []).length : (p.tags || []).includes(ftag));
+      const open = ftag ? openAll.filter(hasTag) : openAll;
+      const usedTags = TI.tags.all().filter((t) => openAll.some((p) => (p.tags || []).includes(t.id)));
+      const untagged = openAll.filter((p) => !(p.tags || []).length).length;
+      const tagBar = usedTags.length ? `<div class="tag-filter" role="group" aria-label="Filter by tag">
+          <button class="tag-f ${ftag ? '' : 'on'}" data-act="ov-tag" data-v="">All <span>${openAll.length}</span></button>
+          ${usedTags.map((t) => `<button class="tag-f ${ftag === t.id ? 'on' : ''}" data-act="ov-tag" data-v="${t.id}" style="--t:${t.color}">${t.icon ? U.icon(t.icon, 'xs') : ''}${U.esc(t.name)} <span>${openAll.filter((p) => (p.tags || []).includes(t.id)).length}</span></button>`).join('')}
+          ${untagged ? `<button class="tag-f ${ftag === '_none' ? 'on' : ''}" data-act="ov-tag" data-v="_none">No tag <span>${untagged}</span></button>` : ''}
+          <button class="tag-f ghost" data-act="ov-tags" title="Manage tags">${U.icon('tune', 'xs')}</button></div>` : '';
       const facts = new Map(all.map((p) => [p.id, projectFacts(p)]));
       const sort = SORTS.some((s) => s.id === state.ui.ovSort) ? state.ui.ovSort : 'recent';
       const order = (list) => list.slice().sort((a, b) => {
@@ -69,7 +80,7 @@
       const due = U.sum(open, (p) => facts.get(p.id).cards + facts.get(p.id).topicsDue);
       const streak = TI.stats.streaks(state, { type: 'all' });
       return `<div class="page-head"><div><h1>Dashboard</h1><div class="sub">${U.plural(open.length, 'project')}${archived.length ? ` · ${archived.length} archived` : ''}</div></div>
-          <div class="actions">${TI.ui.seg(SORTS, sort, 'ov-sort', 'alt')}<button class="btn primary desktop-only" data-act="nav" data-to="/templates">${U.icon('add')}Add project</button></div></div>
+          <div class="actions"><button class="btn ghost phone-only" data-act="nav" data-to="/roadmaps">${U.icon('route')}Roadmaps</button>${TI.ui.seg(SORTS, sort, 'ov-sort', 'alt')}<button class="btn primary desktop-only" data-act="nav" data-to="/templates">${U.icon('add')}Add project</button></div></div>
         <div class="kpis ov-kpis">
           ${TI.ui.kpi('today', 'Today', U.fmtDur(TI.stats.allDay(state, today), { noDays: true }), `Goal ${U.fmtMin(state.settings.dailyGoalMin)}`, '#E0AD3C')}
           ${TI.ui.kpi('date_range', 'Last 7 days', U.fmtDur(week, { noDays: true }), `${U.fmtDur(week / 7, { noDays: true })} a day`, '#25AE97')}
@@ -78,6 +89,7 @@
           ${TI.ui.kpi('notifications_active', 'Due now', String(due), 'Cards and topics', '#C74FFA')}
         </div>
         ${TI.heatmap.render('all', { weeks: ctx.desktop ? 53 : 20, title: 'Progress Heatmap · all projects' })}
+        ${tagBar}
         <div class="pj-grid">${order(open).map((p) => tile(p, facts.get(p.id), current && current.id === p.id)).join('')}
           <button class="pj-tile pj-add" data-act="nav" data-to="/templates">${U.icon('add_circle')}<b>Add exam / project</b><span>From 1000+ templates, AI or a friend's file</span></button>
         </div>
@@ -87,6 +99,8 @@
       'ov-open': (el) => { actions.setActiveProject(el.dataset.id); TI.router.go('/project'); },
       'ov-menu': (el) => TI.screens.projects.actions['proj-menu'](el),
       'ov-sort': (el) => actions.setUi({ ovSort: el.dataset.v }),
+      'ov-tag': (el) => actions.setUi({ ovTag: el.dataset.v }),
+      'ov-tags': () => TI.tags.manage(),
     },
   };
   TI.screens.home = screen;

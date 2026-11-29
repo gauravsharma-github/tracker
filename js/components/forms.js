@@ -17,16 +17,18 @@
     let color = project ? project.color : TI.config.palette[0];
     let cat = project ? project.category : 'exam';
     let qlen = project && TI.quiz.SIZES.includes(+project.quizLen) ? +project.quizLen : 10;
-    const cats = TI.config.projectCategories;
+    const tp = TI.tags.picker(project ? project.tags || [] : []); let getTags = () => [];
+    const catFromTags = (ids) => (ids.includes('tg-exam') ? 'exam' : ids.includes('tg-programming') ? 'programming' : ids.includes('tg-medical') ? 'medical' : project ? project.category : 'custom');
     const api = ui().openSheet({
       title: project ? 'Edit exam / project' : 'New exam / project',
       html: `<div class="field"><label>Name</label><input class="input" id="pf-name" maxlength="60" value="${U.esc(project ? project.name : '')}" placeholder="e.g. SSC CGL 2027, React course" autofocus /></div>
-        <div class="field"><label>Type</label><div class="chips" id="pf-cats">${cats.map((c) => `<button class="chip ${c.id === cat ? 'on' : ''}" data-act="cat" data-v="${c.id}">${U.icon(c.icon, 'sm')}${c.label}</button>`).join('')}</div></div>
+        <div class="field"><label>Tags <span class="faint">(choose any – they group projects and roadmaps)</span></label>${tp.html}</div>
         <div class="field"><label>Colour</label><div id="pf-colors">${ui().colorPicker(color)}</div></div>
         <div class="field"><label>Quiz length (Learn, Revision 1, Revision 2 · 80% to pass)</label><div class="seg" id="pf-qlen">${TI.quiz.SIZES.map((k) => `<button data-act="qlen" data-v="${k}" class="${k === qlen ? 'on' : ''}">${k} questions</button>`).join('')}</div></div>
         ${project ? '' : `<div class="card" style="background:var(--surface-2);margin-top:6px"><div class="row"><span class="ms" style="color:var(--primary-2)">auto_awesome</span><div class="grow small">Want the syllabus filled in? <b>Pick from 1000+ templates</b> or paste one from ChatGPT.</div><button class="btn sm outline" data-act="templates">Browse</button></div></div>`}`,
       footer: `<button class="btn ghost" data-close>Cancel</button><button class="btn primary" data-act="save">${project ? 'Save' : 'Create'}</button>`,
       onMount(a) {
+        getTags = tp.mount(a.el);
         onAct(a, {
           cat(t) { cat = t.dataset.v; a.el.querySelectorAll('#pf-cats .chip').forEach((c) => c.classList.toggle('on', c.dataset.v === cat)); },
           qlen(t) { qlen = +t.dataset.v; a.el.querySelectorAll('#pf-qlen button').forEach((b) => b.classList.toggle('on', b === t)); },
@@ -35,9 +37,10 @@
           save() {
             const name = a.el.querySelector('#pf-name').value.trim();
             if (!name) { a.el.querySelector('#pf-name').focus(); return; }
-            if (project) { actions.updateProject(project.id, { name, category: cat, color, quizLen: qlen }); ui().toast('Saved', { icon: 'check' }); } else {
+            const tags = getTags(); cat = catFromTags(tags);
+            if (project) { actions.updateProject(project.id, { name, category: cat, color, quizLen: qlen, tags }); ui().toast('Saved', { icon: 'check' }); } else {
               const p = actions.addProject({ name, category: cat, color });
-              if (qlen !== 10) actions.updateProject(p.id, { quizLen: qlen });
+              actions.updateProject(p.id, { tags, ...(qlen !== 10 ? { quizLen: qlen } : {}) });
               actions.setActiveProject(p.id);
               TI.router.go('/project');
               ui().toast(`${name} created – add your first subject`, { icon: 'check_circle' });

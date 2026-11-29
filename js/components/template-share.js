@@ -18,6 +18,7 @@
       return o;
     });
     const out = { title: p.name, child: sel.subjects(pid).map((s) => ({ title: s.name, child: walk(s.id, null) })) };
+    const tg = TI.tags.ofProject(p); if (tg.length) out.tags = tg.map((t) => t.name);
     const src = sel.sourcesOf(pid); if (src.length) out.sources = src.map((x) => ({ name: x.name, url: x.url, ...(x.note ? { note: x.note } : {}) }));
     return out;
   }
