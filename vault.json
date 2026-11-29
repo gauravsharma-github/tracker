@@ -1,4 +1,13 @@
 {
- "trackitVault": 0,
- "note": "No passphrase lock yet. TrackIt replaces this file when you turn on Settings › Lock & passphrase and upload the new vault.json."
+ "trackitVault": 1,
+ "kdf": "PBKDF2-SHA256",
+ "iter": 600000,
+ "salt": "cmWAFSKKeZvbzymv+D/oNQ==",
+ "iv": "nH4o1kqnCmSUcFRE",
+ "data": "y/vFZ/Duc3ITyx2jnOIOjJkF11WTnc+fhA4wSeghYvNpLj368lES0KrP7BN6h9Oee8rhDJfqx+7jrW5pQr11q2NaSa/qyiEUySwanK8Ymz7oniCB01lfb7I7uy9fQgorUBamQ8BjWZdYXAZcCkfF0Cv5X5AQK4esGnropdeD2oheMezMe/YyE1niOnlG3HRAF/z+S0jPBRbJ8phC5SBgWz51UrfUJBmGYVmXT2LM/wABBbqlY1yifKquMJaAzeGaqvhtxxQxH8z4tmI/+SuhZJINRhko0HwBkQEoVuLBuGwSB2ETeurHwuFRaus9uUeEafTkjFfUJfAuG486TBnA9YVTNXdA3t13Vg8QBEGnbjoTVqOpujJrb3+BpOysOiBuorAaaKOkdTbFC3DSauaG8xIwZkRxaDarW8bL9IBSsG+2eTFhUqCWJiBPnXH3fd/PssgSNKorooqvj9Tb7k+JbRSo2RteMVJePULuLGB+JPRtc1zaPxzJN9vTcrk64O7UOQc=",
+ "updatedAt": 1795941777263,
+ "opts": {
+  "autoLock": 30,
+  "clearOnLock": false
+ }
 }
