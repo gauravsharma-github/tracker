@@ -69,7 +69,7 @@
         const go = $('#cx-go');
         const readCreds = () => {
           const code = ($('#cx-code') || {}).value || '';
-          if (code.trim()) { const d = api().decodeCode(code); if (!d) throw new Error('That connection code is not valid.'); return d; }
+          if (code.trim()) { const d = api().decodeCode(code); if (!d) throw new Error('That connection code is not valid.'); if (d.vault) { TI.vault.adopt(d.vault); throw Object.assign(new Error('locked-code'), { vault: true }); } return d; }
           return { url: $('#cx-url').value.trim(), token: $('#cx-key').value.trim() };
         };
         const setBusy = (b, label) => { go.disabled = b; go.textContent = label; };
@@ -77,7 +77,7 @@
         a.el.addEventListener('input', (e) => { if (tested && ['cx-url', 'cx-key', 'cx-code'].includes(e.target.id)) { tested = null; choice = null; $('#cx-result').innerHTML = ''; go.dataset.act = 'test'; go.textContent = 'Check connection'; } });
         TI.forms.onAct(a, {
           async test() {
-            let c; try { c = readCreds(); } catch (e) { TI.ui.toast(e.message, { icon: 'error' }); return; }
+            let c; try { c = readCreds(); } catch (e) { if (e.vault) { a.close(); TI.ui.toast('This code is locked with a passphrase – enter it to finish', { icon: 'lock' }); setTimeout(() => location.reload(), 900); return; } TI.ui.toast(e.message, { icon: 'error' }); return; }
             setBusy(true, 'Checking…');
             try {
               tested = await api().testConnection(c.url, c.token); creds = c;
@@ -119,8 +119,9 @@
   }
 
   async function copyCode() {
+    const locked = TI.vault && TI.vault.enabled();
     const ok = await U.copy(api().connectionCode());
-    TI.ui.toast(ok ? 'Connection code copied – paste it on your other device. Keep it private.' : 'Could not copy', { icon: ok ? 'content_copy' : 'error', duration: 5000 });
+    TI.ui.toast(ok ? (locked ? 'Connection code copied – it needs your passphrase on the other device.' : 'Connection code copied – paste it on your other device. Keep it private.') : 'Could not copy', { icon: ok ? 'content_copy' : 'error', duration: 5000 });
   }
 
   // Setup link: <site>#/connect/<connection code>. Bookmark it; opening it reconnects this browser
@@ -128,7 +129,7 @@
   const setupLink = () => `${location.origin}${location.pathname}#/connect/${encodeURIComponent(api().connectionCode())}`;
   async function copySetupLink() {
     const ok = await U.copy(setupLink());
-    TI.ui.toast(ok ? 'Setup link copied – bookmark it. It contains your keys, so keep it private.' : 'Could not copy', { icon: ok ? 'bookmark_add' : 'error', duration: 6000 });
+    TI.ui.toast(ok ? (TI.vault && TI.vault.enabled() ? 'Setup link copied – bookmark it. Opening it asks for your passphrase.' : 'Setup link copied – bookmark it. It contains your keys, so keep it private.') : 'Could not copy', { icon: ok ? 'bookmark_add' : 'error', duration: 6000 });
   }
   async function fromSetupLink() {
     const m = location.hash.match(/^#\/connect\/(.+)$/);
@@ -136,6 +137,7 @@
     history.replaceState(null, '', location.pathname + location.search + '#/'); // don't leave keys in the address bar
     const d = api().decodeCode(decodeURIComponent(m[1]));
     if (!d) return null;
+    if (d.vault) { TI.vault.adopt(d.vault); return null; } // the lock screen asks for the passphrase
     const cur = TI.storage.get('conn');
     let msg = null;
     if (!cur || cur.url !== d.url || cur.token !== d.token) {

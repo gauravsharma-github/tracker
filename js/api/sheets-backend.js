@@ -22,10 +22,12 @@
   const statusFns = new Set(); let remoteFn = null;
 
   const conn = () => S.get(K.conn);
+  let frozen = false; // set when TrackIt locks: nothing is sent or saved any more
+  const live = () => { const c = conn(); return !!(c && c.token) && !frozen; };
   const saveQueue = () => S.set(K.queue, queue);
   const saveMeta = () => S.set(K.meta, meta);
   const saveCache = U.debounce(() => { if (db) S.set(K.cache, db); }, 150);
-  window.addEventListener('beforeunload', () => { if (db && conn()) S.set(K.cache, db); });
+  window.addEventListener('beforeunload', () => { if (db && live()) S.set(K.cache, db); });
 
   function setStatus(patch) {
     Object.assign(status, patch, { pending: queue.length });
@@ -49,6 +51,7 @@
   // One request to the Apps Script web app. text/plain avoids the CORS preflight Apps Script can't answer.
   async function call(body, c = conn(), timeoutMs = 45000) {
     if (!c || !c.url) throw new Error('Not connected to a Google Sheet');
+    if (!c.token || frozen) { const e = new Error('TrackIt is locked – unlock it to sync'); e.code = 'locked'; throw e; }
     const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
       const res = await fetch(c.url, {
@@ -81,7 +84,7 @@
   // Send queued changes in batches
   function flush() {
     if (flushing) return flushing;
-    if (!queue.length || !conn()) return Promise.resolve();
+    if (!queue.length || !live()) return Promise.resolve();
     flushing = (async () => {
       try {
         while (queue.length) {
@@ -126,9 +129,9 @@
     return refreshing;
   }
 
-  window.addEventListener('online', () => { if (conn()) refresh().catch(() => {}); });
+  window.addEventListener('online', () => { if (live()) refresh().catch(() => {}); });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && conn() && db && Date.now() - (meta.lastPull || 0) > 30000) refresh().catch(() => {});
+    if (document.visibilityState === 'visible' && live() && db && Date.now() - (meta.lastPull || 0) > 30000) refresh().catch(() => {});
   });
 
   TI.backends = TI.backends || {};
@@ -177,6 +180,7 @@
     ai: (req, timeoutMs = 120000) => call({ op: 'ai', ...req }, conn(), timeoutMs),
     aiStatus: () => call({ op: 'aiStatus' }, conn(), 30000),
     pending: () => queue.length,
+    freeze() { frozen = true; clearTimeout(flushTimer); clearTimeout(retryTimer); db = null; },
     reset() { db = null; queue = []; saveQueue(); S.remove(K.cache); Object.assign(meta, { lastSync: null, lastPull: null, sheetUrl: null }); saveMeta(); setStatus({ state: 'idle', error: null, lastSync: null }); },
   };
 })(window.TI);

@@ -116,6 +116,7 @@
     'timer-settings': () => TI.screens.settings.timerSheet(),
     'ambient-menu': (el) => TI.timerCard.ambientMenu(el),
     'clock-open': (el) => openClock(el.dataset.subject || TI.timer.state.subjectId),
+    'lock-now': () => TI.vault.lock(),
     'theme-toggle': () => { const next = TI.theme.current() === 'dark' ? 'light' : 'dark'; actions.updateSettings({ theme: next }); TI.theme.apply(next); },
     'note-open': (el) => TI.screens.notes.edit(el.dataset.id),
     'share-options': (el) => TI.shareTpl.openOptions(el.dataset.id),
@@ -176,6 +177,9 @@
     $view.innerHTML = '<div class="boot">Loading…</div>';
     TI.api.onSyncStatus(() => TI.sync.paint());
     const linked = await TI.sync.fromSetupLink();
+    $view.innerHTML = '';
+    await TI.vault.gate(); // passphrase lock (if turned on)
+    $view.innerHTML = '<div class="boot">Loading…</div>';
     try { await actions.boot(); } catch (e) {
       console.error(e);
       const sheets = TI.api.mode() === 'sheets';

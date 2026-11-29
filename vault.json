@@ -1,0 +1,4 @@
+{
+ "trackitVault": 0,
+ "note": "No passphrase lock yet. TrackIt replaces this file when you turn on Settings › Lock & passphrase and upload the new vault.json."
+}

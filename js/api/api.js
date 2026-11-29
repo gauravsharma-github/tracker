@@ -18,6 +18,7 @@
   function encodeCode(url, token, gh) { return CODE_PREFIX + btoa(unescape(encodeURIComponent(JSON.stringify({ u: url, t: token, ...(gh ? { g: gh } : {}) })))); }
   function decodeCode(code) {
     const c = String(code || '').trim();
+    if (TI.vault) { const v = TI.vault.decode(c); if (v) return { vault: v }; } // passphrase-locked code
     if (!c.startsWith(CODE_PREFIX)) return null;
     try { const o = JSON.parse(decodeURIComponent(escape(atob(c.slice(CODE_PREFIX.length))))); return o.u && o.t ? { url: o.u, token: o.t, gh: o.g || null } : null; } catch (e) { return null; }
   }
@@ -65,7 +66,7 @@
     // ---- Google Sheets connection ----
     connection() { const c = S.get('conn'); return c ? { url: c.url, connectedAt: c.connectedAt, sheetUrl: sheets().sheetUrl() } : null; },
     validUrl, encodeCode, decodeCode,
-    connectionCode() { const c = S.get('conn'); return c ? encodeCode(c.url, c.token, TI.github && TI.github.configured() ? TI.github.cfg() : null) : ''; },
+    connectionCode() { if (TI.vault && TI.vault.enabled()) return TI.vault.code(); const c = S.get('conn'); return c ? encodeCode(c.url, c.token, TI.github && TI.github.configured() ? TI.github.cfg() : null) : ''; },
     // Step 1: check the URL + key and see what the sheet already holds
     async testConnection(url, token) {
       if (!validUrl(url)) throw new Error('That does not look like an Apps Script web app URL (it should end in /exec).');

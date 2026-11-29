@@ -118,6 +118,7 @@ Breakpoints live in `css/desktop.css` and `js/core/layout.js`.
 ## Features
 
 - **Exams & projects:** switch between them from the pill at the top (or the sidebar). Each has subjects with their own colour.
+- **Passphrase lock** (Settings › Lock & passphrase): your connection – the sheet's URL and secret key, and the GitHub token – is encrypted with a passphrase you choose (PBKDF2-SHA256 with 600,000 rounds → AES-256-GCM, in the browser) into `vault.json`. Upload that file next to `index.html` (the repo ships an empty placeholder) and any device opens TrackIt with just the passphrase – no URL, key or token to paste, even after Chrome forgets everything. Setup links and connection codes then carry the encrypted vault (`TRACKIT2:…`) and also ask for the passphrase. While locked the secrets are removed from the browser. It locks after 15/30/60 minutes without activity (default 30; never while the focus timer runs, a PDF is being read or audio plays), from **Lock** in the sidebar, and in every open tab at once. Optional: clear the cached study data on lock (for shared computers). Wrong passphrases are slowed down after 5 tries. Forgot it? **Forgot your passphrase?** on the lock screen reconnects with the sheet's URL + key and lets you choose a new one. When your connection changes (new GitHub token, new key) the vault is re-sealed automatically and TrackIt reminds you to upload the new file; Settings shows whether the copy on your site is up to date. The passphrase is never stored or sent anywhere – pick a long one, since vault.json is public.
 - **Tags:** a project can have several tags (Salesforce, Siebel, Pega, Python, ML, Generative AI, Agentic AI, Claude, Prerequisites, Exam, Programming, Medical to start with – add your own in the project form or **Settings › Tags**, where you can also rename, recolour or delete them). Pick them in the project's edit form. The Dashboard has a row of tag chips to show only one tag's projects (or *No tag*). Old categories became tags automatically. Tags travel with shared projects and roadmaps by name.
 - **Roadmaps** (sidebar, below Dashboard; on phones a button on the Dashboard): the big plan for a skill, as tiles with progress, the current step, a strip of every step and the time studied, filtered by tag. A roadmap is **phases** in order; each phase holds one or more **steps** that run side by side; each step is an area – usually one of your projects, or a *planned* project that doesn't exist yet – with **chapters** (its scope) that link to a subject, or to any unit or topic. Progress comes from your own ticks: a chapter's % is its subject/unit/topic, a step's % the average of its linked chapters (or its project when no chapter is linked), the roadmap's % the average of its steps. The first unfinished phase is marked **Now** – the order is a guide, nothing is locked. Start from a **ready-made** roadmap (Salesforce Architect, Generative AI Engineer, Agentic AI, Claude, Python Developer, Prerequisites, Siebel to Salesforce, Pega System Architect – steps are linked to your projects with matching names, chapters to matching subjects), **start empty**, or **import JSON**. Everything is editable: add steps (in parallel or as a new phase), move steps between phases or left/right, move phases up/down, link or unlink projects, **Create this project** for a planned step (its chapters become the new project's subjects, and it gets the roadmap's tags), add/rename/reorder/link chapters (with search across subjects, units and topics), **Create as a subject** for one chapter. ⋮ on a roadmap: edit (name, description, target date, tags, colour), duplicate, export JSON, delete (your projects are never touched). Moving topics or subjects around (Move to…) keeps chapter links; deleting a linked subject shows *Link missing – relink*; deleting a project turns its steps back into planned steps.
 - **Multi-level syllabus:** subject › unit › chapter › topic, any depth. Progress rolls up at every level (leaf topics done ÷ total). Tick a parent to complete everything under it. Each topic has due dates, notes, reorder, rename, delete and “study this now”. Add one topic or paste a whole indented outline.
@@ -171,6 +172,7 @@ js/
     stats.js               Progress roll-up, time per node/subject/day, streaks, due items
     srs.js                 Spaced-repetition scheduling
     outline.js             Parser for pasted outlines / AI output and flashcard lists
+    vault.js               Passphrase lock: encrypt / decrypt the connection, lock screen, auto-lock
     tags.js                Tags: starter set, migration from categories, picker, Settings › Tags
     roadmaps.js            Roadmap progress, create from template / JSON, export, step & chapter edits
     timer.js               Pomodoro / stopwatch engine (persists across reloads)
@@ -179,7 +181,8 @@ js/
   components/              overlays (sheets, dialogs, menus, toasts), ui helpers, charts, forms,
                            syllabus tree, timer card, wallpapers, sync (Google Sheet UI),
                            attachments (icons, upload, manage, GitHub set-up),
-                           template-share (JSON export, share links), sidebar / bottom tabs
+                           template-share (JSON export, share links), sidebar / bottom tabs,
+                           lock-ui (Settings › Lock & passphrase)
   screens/                 overview (Dashboard: all projects), roadmaps (list + one roadmap), dashboard (project view), subject,
                            focus, flipclock, flashcards, study, notes, schedule, insights,
                            templates, share, share-template, import (share links),
@@ -188,6 +191,7 @@ backend/
   Code.gs                  Google Apps Script web app (paste into your sheet)
   SETUP.md                 Step-by-step setup for the Google Sheet backend
   dev/                     Fake Apps Script for local testing (node backend/dev/server.js)
+vault.json                 Your encrypted connection for the passphrase lock (placeholder until you turn it on)
 manifest.webmanifest       Home-screen icon / name
 .nojekyll                  Tells GitHub Pages to serve files as they are
 ```

@@ -40,6 +40,7 @@
   function change(el) {
     const k = el.dataset.change;
     if (!k) return;
+    if (k === 'lock-clear') { TI.vault.setOpts({ clearOnLock: el.checked }); return; }
     if (k === 'toggle') { actions.updateSettings({ [el.dataset.k]: el.checked }); if (el.dataset.k === 'reminderOn' && el.checked) askNotify(); return; }
     if (k === 'alarm') { actions.updateSettings({ alarm: el.value }); TI.sound.alarm(el.value, state.settings.alarmVolume); return; }
     if (k === 'alarmVolume' || k === 'ambientVolume') { actions.updateSettings({ [k]: +el.value }); if (k === 'ambientVolume') TI.sound.setAmbientVolume(+el.value); return; }
@@ -61,8 +62,8 @@
     const c = TI.api.connection() || {}; const d = TI.sync.describe(TI.api.syncStatus());
     return `<div class="set-row">${U.icon('table_chart')}<div class="txt"><div class="ttl">Connected to your Google Sheet</div><div class="sync-line ${d.cls}" data-sync-status>${U.icon(d.icon)}<span>${U.esc(d.text)}${d.detail ? ` – ${U.esc(d.detail)}` : ''}</span></div></div><button class="btn sm" data-act="sheet-sync">${U.icon('sync')}Sync now</button></div>
       ${c.sheetUrl ? `<div class="set-row click" data-act="sheet-open">${U.icon('open_in_new')}<div class="txt"><div class="ttl">Open the sheet</div><div class="sub">See or analyse your raw data in Google Sheets</div></div></div>` : ''}
-      <div class="set-row click" data-act="sheet-code">${U.icon('devices')}<div class="txt"><div class="ttl">Connect another device</div><div class="sub">Copy a connection code and paste it on your phone or another browser</div></div></div>
-      <div class="set-row click" data-act="sheet-link">${U.icon('bookmark_add')}<div class="txt"><div class="ttl">Copy setup link</div><div class="sub">Bookmark it. If this browser ever forgets the connection, open the bookmark to reconnect the sheet and GitHub in one click. Keep it private.</div></div></div>
+      <div class="set-row click" data-act="sheet-code">${U.icon('devices')}<div class="txt"><div class="ttl">Connect another device</div><div class="sub">Copy a connection code and paste it on your phone or another browser${TI.vault.enabled() ? ' – it needs your passphrase' : ''}</div></div></div>
+      <div class="set-row click" data-act="sheet-link">${U.icon('bookmark_add')}<div class="txt"><div class="ttl">Copy setup link</div><div class="sub">Bookmark it. If this browser ever forgets the connection, open the bookmark to reconnect the sheet and GitHub in one click. ${TI.vault.enabled() ? 'It asks for your passphrase.' : 'Keep it private.'}</div></div></div>
       <div class="set-row">${U.icon('link')}<div class="txt"><div class="sub ellipsis" title="${U.esc(c.url || '')}">${U.esc(c.url || '')}</div></div><button class="btn sm ghost" data-act="sheet-disconnect">Disconnect</button></div>`;
   }
 
@@ -109,6 +110,7 @@
     title: 'Settings',
     mount(root, ctx) {
       // AI status is fetched from the sheet script
+      TI.lockui.paintSite(root);
       const ai = root.querySelector('#ai-status');
       if (ai) TI.ai.status(aiForce).then((st) => { aiForce = false; if (ai.isConnected) ai.innerHTML = aiStatusHtml(st); });
       if ((ctx.query.focus === 'github' || ctx.query.focus === 'ai') && !focused) {
@@ -129,6 +131,8 @@
             </div>`}
             <div class="set-group-title">Sync &amp; backup</div>
             <div class="set-group">${sheetsRows()}</div>
+            <div class="set-group-title">Lock &amp; passphrase</div>
+            <div class="set-group" id="set-lock">${TI.lockui.rows()}</div>
             <div class="set-group-title">Organise</div>
             <div class="set-group"><div class="set-row click" data-act="tags-manage">${U.icon('sell')}<div class="txt"><div class="ttl">Tags</div><div class="sub">${U.plural(state.tags.length, 'tag')} · group projects on the Dashboard and in Roadmaps</div></div>${U.icon('chevron_right')}</div></div>
             <div class="set-group-title">AI</div>
@@ -184,6 +188,7 @@
     },
     changes: { '*': (el) => change(el) },
     actions: {
+      ...TI.lockui.handlers,
       step,
       'set-theme': (el) => { actions.updateSettings({ theme: el.dataset.v }); TI.theme.apply(el.dataset.v); },
       'set-h12': (el) => actions.updateSettings({ h12: el.dataset.v === '12' }),

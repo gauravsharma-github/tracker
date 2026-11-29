@@ -592,3 +592,34 @@
 .rm-step.rm-add { align-items: center; justify-content: center; flex-direction: row; min-height: 90px; border: 1.5px dashed var(--line-2); background: transparent; color: var(--text-3); font-size: 13.5px; }
 .rm-step.rm-add:hover { color: var(--text); border-color: var(--text-3); }
 @media (max-width: 640px) { .rm-steps { grid-template-columns: 1fr; } .rm-step.rm-add { min-height: 48px; } .rm-phase { gap: 8px; } .rm-rail { width: 26px; } .rm-num { width: 26px; height: 26px; } .rm-summary { gap: 12px; } }
+
+/* ---------- Passphrase lock ---------- */
+.lock-screen { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 20px; overflow-y: auto;
+  background: radial-gradient(1200px 600px at 50% -10%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%), var(--bg); }
+body.is-locked > :not(.lock-screen):not(script) { visibility: hidden; }
+.lock-card { width: min(400px, 100%); display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 32px 28px 24px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+.lock-card h1 { margin: 6px 0 0; font-size: 22px; }
+.lock-card p { margin: 0; line-height: 1.5; }
+.lock-card form, .lock-card .field, .lock-card .row, .lock-card .btn.block { width: 100%; text-align: left; }
+.lock-card form { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.lock-card .link-btn { margin-top: 4px; }
+.lock-card.shake { animation: lock-shake .35s; }
+@keyframes lock-shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.lock-err { min-height: 18px; font-size: 13px; color: var(--danger); text-align: left; width: 100%; }
+.lock-err:empty { min-height: 0; }
+.input.lg { height: 50px; font-size: 16px; }
+.btn.lg { height: 48px; font-size: 15px; }
+.btn.block { width: 100%; justify-content: center; }
+.pw-wrap { position: relative; width: 100%; }
+.pw-wrap .input { padding-right: 44px; width: 100%; }
+.pw-wrap .icon-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
+.pw-meter { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--text-3); }
+.pw-meter i { flex: 0 0 90px; height: 5px; border-radius: 3px; background: var(--surface-3); position: relative; overflow: hidden; }
+.pw-meter i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 0; background: var(--danger); transition: width .2s, background .2s; }
+.pw-meter.s0 i::after, .pw-meter.bad i::after { width: 25%; background: var(--danger); }
+.pw-meter.s1 i::after { width: 45%; background: var(--warning); }
+.pw-meter.s2 i::after { width: 75%; background: var(--success); }
+.pw-meter.s3 i::after { width: 100%; background: var(--success); }
+.pw-meter.bad span { color: var(--danger); }
+.set-row.warn > .ms:first-child { color: var(--warning); }
+.set-row.ok > .ms:first-child { color: var(--success); }
