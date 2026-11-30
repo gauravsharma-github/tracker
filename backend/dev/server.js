@@ -1,6 +1,6 @@
 // Development only: pretends to be the deployed Apps Script web app so you can test syncing locally.
 // Like the real thing: POST /exec answers with a 302 redirect to an echo URL (CORS: *), and
-// OPTIONS (CORS preflight) is not supported – which is why TrackIt sends text/plain.
+// OPTIONS (CORS preflight) is not supported – which is why Tracker sends text/plain.
 // Run: node backend/dev/server.js   (data is in memory and resets when you stop it)
 const http = require('http'); const { makeEnv } = require('./gas');
 const st = {}; const env = makeEnv(st); const token = env.ctx.setup();

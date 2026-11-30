@@ -1,6 +1,6 @@
 {
-  "name": "TrackIt – Study Tracker & Timer",
-  "short_name": "TrackIt",
+  "name": "Tracker – Study progress & focus timer",
+  "short_name": "Tracker",
   "description": "Track your syllabus, focus sessions, flashcards and notes.",
   "start_url": "./",
   "scope": "./",

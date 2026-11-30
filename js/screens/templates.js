@@ -30,7 +30,7 @@
     const shared = mode === 'shared';
     TI.ui.openSheet({
       title: shared ? 'Import a shared template' : 'Generate a template with AI', size: 'lg',
-      html: `${shared ? `<div class="row wrap" style="margin-bottom:12px"><p class="muted small grow" style="min-width:220px">Open the <b>.json file</b> a friend shared, or paste the JSON code (an indented outline works too). Share links open TrackIt directly.</p><button class="btn sm" data-act="file">${U.icon('upload_file')}Open .json file</button></div>` : `<div class="ai-steps">
+      html: `${shared ? `<div class="row wrap" style="margin-bottom:12px"><p class="muted small grow" style="min-width:220px">Open the <b>.json file</b> a friend shared, or paste the JSON code (an indented outline works too). Share links open Tracker directly.</p><button class="btn sm" data-act="file">${U.icon('upload_file')}Open .json file</button></div>` : `<div class="ai-steps">
           <div class="ai-step"><span class="n">1</span><div class="grow"><b>Name your exam or project</b>
             <div class="row" style="margin-top:8px"><input class="input" id="ai-name" placeholder="e.g. AWS Solutions Architect, MBBS 2nd year" style="min-height:40px" /><button class="btn sm" data-act="copy">${U.icon('content_copy')}Copy prompt</button></div>
             <div class="small muted" style="margin-top:6px">Paste the prompt into ChatGPT, Gemini or Claude.</div></div></div>

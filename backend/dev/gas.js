@@ -51,7 +51,7 @@ function makeEnv(state) {
     insertSheet: (n) => (state.sheets[n] = makeSheet(n)),
     getSheets: () => Object.values(state.sheets),
     deleteSheet: (s) => { delete state.sheets[s.getName()]; },
-    getUrl: () => 'https://docs.google.com/spreadsheets/d/FAKE/edit', getName: () => 'TrackIt data',
+    getUrl: () => 'https://docs.google.com/spreadsheets/d/FAKE/edit', getName: () => 'Tracker data',
     getSpreadsheetTimeZone: () => 'Asia/Kolkata',
   };
   const pad = (n) => String(n).padStart(2, '0');

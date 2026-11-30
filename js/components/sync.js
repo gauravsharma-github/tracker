@@ -44,7 +44,7 @@
     const draw = () => `
       <ol class="steps small">
         <li>Set up your sheet once with the guide (<a href="backend/SETUP.md" target="_blank" rel="noopener">backend/SETUP.md</a>, about 10 minutes).</li>
-        <li>In the sheet, open <b>TrackIt › Connection details</b>.</li>
+        <li>In the sheet, open <b>Tracker › Connection details</b>.</li>
         <li>Paste the web app URL and secret key here. On another device you can paste a <b>connection code</b> instead.</li>
       </ol>
       <div class="field"><label>Web app URL</label><input class="input" id="cx-url" placeholder="https://script.google.com/macros/s/…/exec" value="${U.esc(creds ? creds.url : '')}" autocomplete="off" spellcheck="false" /></div>
@@ -59,7 +59,7 @@
       return `<div class="cx-ok">${U.icon('check_circle', 'fill')}<div><b>Found “${U.esc(tested.sheetName || 'your sheet')}”</b>${creds && creds.gh ? `<div class="small muted">Also sets up attachments from ${U.esc(creds.gh.owner)}/${U.esc(creds.gh.repo)}</div>` : ''}<div class="small muted">${has ? `${U.plural(c.projects, 'project')}, ${U.plural(c.sessions || 0, 'session')}, ${U.plural(c.cards || 0, 'card')}` : 'The sheet is empty'}</div></div></div>
         <div class="cx-opts">${has
           ? opt('remote', 'Use the data in my sheet', 'Recommended. What is in this browser now is replaced by the sheet.') + opt('upload', 'Replace the sheet with this browser’s data', `Overwrites the sheet with ${U.plural(localCounts.projects, 'project')} from this browser.`, true)
-          : opt('empty', 'Start fresh', 'Begin with an empty TrackIt. Good if this browser only has the demo data.') + opt('upload', 'Upload this browser’s data', `Copies ${U.plural(localCounts.projects, 'project')} and ${U.plural(localCounts.sessions, 'session')} into the sheet.`)}</div>`;
+          : opt('empty', 'Start fresh', 'Begin with an empty Tracker. Good if this browser only has the demo data.') + opt('upload', 'Upload this browser’s data', `Copies ${U.plural(localCounts.projects, 'project')} and ${U.plural(localCounts.sessions, 'session')} into the sheet.`)}</div>`;
     };
     TI.ui.openSheet({
       title: 'Connect your Google Sheet', html: draw(),
@@ -111,7 +111,7 @@
 
   async function disconnect() {
     const st = api().syncStatus();
-    const ok = await TI.ui.confirmDialog('Disconnect the Google Sheet?', `TrackIt goes back to storing data only in this browser. A copy of your current data stays here, and the sheet keeps everything.${st && st.pending ? ` ${st.pending} unsynced change(s) will be sent first if possible.` : ''}`, 'Disconnect', 'danger');
+    const ok = await TI.ui.confirmDialog('Disconnect the Google Sheet?', `Tracker goes back to storing data only in this browser. A copy of your current data stays here, and the sheet keeps everything.${st && st.pending ? ` ${st.pending} unsynced change(s) will be sent first if possible.` : ''}`, 'Disconnect', 'danger');
     if (!ok) return;
     await api().disconnect({ keepCopy: true });
     await TI.store.actions.reload();

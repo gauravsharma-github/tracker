@@ -1,4 +1,4 @@
-// Sharing a project's syllabus as a template: JSON in the TrackIt app's own format
+// Sharing a project's syllabus as a template: JSON in the TrackIt Android app's format
 // ({ "title": "Project", "child": [ { "title": "Subject", "child": [ ... ] } ] }),
 // as a .json file, as copied JSON code, or as a link that opens the import screen.
 (function (TI) {
@@ -62,7 +62,7 @@
       return new TextDecoder().decode(buf);
     }
     if (kind === 'j') return new TextDecoder().decode(bytes);
-    throw new Error('This link is not a TrackIt template link.');
+    throw new Error('This link is not a Tracker template link.');
   }
   const appBase = () => location.href.split('#')[0];
   async function makeLink(pid, opts) { return `${appBase()}#/import?t=${await pack(JSON.stringify(projectJson(pid, opts)))}`; }
@@ -73,7 +73,7 @@
     try {
       const f = new File([text], name, { type: 'application/json' });
       if (navigator.canShare && navigator.canShare({ files: [f] }) && window.matchMedia('(pointer: coarse)').matches) {
-        await navigator.share({ files: [f], title: obj.title, text: `${obj.title} – TrackIt template` });
+        await navigator.share({ files: [f], title: obj.title, text: `${obj.title} – Tracker template` });
         return;
       }
     } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -92,8 +92,8 @@
     const canShare = !!navigator.share;
     TI.ui.openSheet({
       title: 'Share link',
-      html: `<p class="small muted" style="margin-bottom:12px">Anyone who opens this link sees the template in TrackIt and can import it. The whole template is inside the link, so nothing is uploaded.</p>
-        ${local ? `<div class="cx-err" style="margin:0 0 12px">${U.icon('info')}<span>You opened TrackIt from a file on this computer, so this link only works here. Links work for others once TrackIt is hosted (for example on GitHub Pages).</span></div>` : ''}
+      html: `<p class="small muted" style="margin-bottom:12px">Anyone who opens this link sees the template in Tracker and can import it. The whole template is inside the link, so nothing is uploaded.</p>
+        ${local ? `<div class="cx-err" style="margin:0 0 12px">${U.icon('info')}<span>You opened Tracker from a file on this computer, so this link only works here. Links work for others once Tracker is hosted (for example on GitHub Pages).</span></div>` : ''}
         <textarea class="textarea mono" rows="4" readonly id="sl-url">${U.esc(url)}</textarea>
         <div class="small faint" style="margin-top:6px">${(url.length / 1024).toFixed(1)} KB link${url.length > 8000 ? ' · long links may be cut by some chat apps – the .json file is safer' : ''}</div>`,
       footer: `<button class="btn ghost" data-act="open">${U.icon('open_in_new')}Open</button>${canShare ? `<button class="btn" data-act="share">${U.icon('share')}Share</button>` : ''}<button class="btn primary" data-act="copy">${U.icon('content_copy')}Copy link</button>`,
@@ -101,7 +101,7 @@
         const ta = a.el.querySelector('#sl-url'); ta.addEventListener('focus', () => ta.select());
         TI.forms.onAct(a, {
           async copy() { const ok = await U.copy(url); TI.ui.toast(ok ? 'Link copied' : 'Could not copy', { icon: ok ? 'link' : 'error' }); },
-          async share() { try { await navigator.share({ url, title: 'TrackIt template' }); } catch (e) { /* cancelled */ } },
+          async share() { try { await navigator.share({ url, title: 'Tracker template' }); } catch (e) { /* cancelled */ } },
           open() { window.open(url, '_blank', 'noopener'); },
         });
       },

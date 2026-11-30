@@ -1,4 +1,4 @@
-// TrackIt Pro upgrade screen (purchase is mocked until billing is connected).
+// Tracker Pro upgrade screen (purchase is mocked until billing is connected).
 (function (TI) {
   const U = TI.util;
   const { state, sel, actions } = TI.store;
@@ -13,7 +13,7 @@
   };
 
   const screen = {
-    title: 'TrackIt Pro',
+    title: 'Tracker Pro',
     render(ctx) {
       const cfg = TI.config.pro; const pro = sel.isPro();
       const reason = REASONS[ctx.query.from];

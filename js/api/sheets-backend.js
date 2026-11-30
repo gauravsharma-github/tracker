@@ -22,7 +22,7 @@
   const statusFns = new Set(); let remoteFn = null;
 
   const conn = () => S.get(K.conn);
-  let frozen = false; // set when TrackIt locks: nothing is sent or saved any more
+  let frozen = false; // set when Tracker locks: nothing is sent or saved any more
   const live = () => { const c = conn(); return !!(c && c.token) && !frozen; };
   const saveQueue = () => S.set(K.queue, queue);
   const saveMeta = () => S.set(K.meta, meta);
@@ -51,7 +51,7 @@
   // One request to the Apps Script web app. text/plain avoids the CORS preflight Apps Script can't answer.
   async function call(body, c = conn(), timeoutMs = 45000) {
     if (!c || !c.url) throw new Error('Not connected to a Google Sheet');
-    if (!c.token || frozen) { const e = new Error('TrackIt is locked – unlock it to sync'); e.code = 'locked'; throw e; }
+    if (!c.token || frozen) { const e = new Error('Tracker is locked – unlock it to sync'); e.code = 'locked'; throw e; }
     const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
       const res = await fetch(c.url, {
@@ -63,7 +63,7 @@
       const text = await res.text();
       let j;
       try { j = JSON.parse(text); } catch (e) {
-        throw new Error(/<html|<!doctype/i.test(text) ? 'That URL did not return TrackIt data. Use the web app URL ending in /exec and set access to "Anyone".' : 'Unexpected response from the script');
+        throw new Error(/<html|<!doctype/i.test(text) ? 'That URL did not return Tracker data. Use the web app URL ending in /exec and set access to "Anyone".' : 'Unexpected response from the script');
       }
       if (!j.ok) { const err = new Error(j.error || 'The script reported an error'); err.code = j.code; err.status = j.status; throw err; }
       return j;

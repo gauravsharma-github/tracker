@@ -61,13 +61,13 @@
         await TI.ui.dialog({
           title: err ? 'Could not check your sheet script' : 'Your sheet still runs the old script',
           html: err ? `<p>${U.esc(err)}</p><p>Attachments need version 2 of backend/Code.gs. Try again when the sheet is reachable.</p>`
-            : `<p>TrackIt just asked your web app and it answered <b>version ${TI.api.backendVersion()}</b>. Attachments need version 2. This usually means the new code was saved but not deployed:</p>
+            : `<p>Tracker just asked your web app and it answered <b>version ${TI.api.backendVersion()}</b>. Attachments need version 2. This usually means the new code was saved but not deployed:</p>
               <ol class="steps small">
                 <li>In Apps Script check that <code>Code.gs</code> starts with <code>var BACKEND_VERSION = 2;</code> near the top, and press <b>Save</b>.</li>
                 <li><b>Deploy › Manage deployments</b> → select your existing web app → <b>✏️ Edit</b> → <b>Version: New version</b> → <b>Deploy</b>. (Saving alone doesn't change what the web app serves.)</li>
-                <li>If you used <b>New deployment</b> instead, it has a different URL. Either edit the old deployment as above, or reconnect TrackIt with the new URL.</li>
+                <li>If you used <b>New deployment</b> instead, it has a different URL. Either edit the old deployment as above, or reconnect Tracker with the new URL.</li>
               </ol>
-              <p class="tiny faint">TrackIt is connected to: <span class="mono" style="word-break:break-all">${U.esc(c.url || '')}</span></p>`,
+              <p class="tiny faint">Tracker is connected to: <span class="mono" style="word-break:break-all">${U.esc(c.url || '')}</span></p>`,
           buttons: [{ label: 'OK', kind: 'primary', primary: true, value: () => true }],
         });
         return false;
@@ -180,7 +180,7 @@
         TI.forms.onAct(a, {
           add() { pick(subjectId, nodeId); },
           open(el) { openViewer(el.dataset.id); },
-          async rename(el) { const at = sel.attachment(el.dataset.id); const v = await TI.ui.promptDialog({ title: 'Rename', label: 'Name shown in TrackIt (the file in GitHub keeps its name)', value: at.name }); if (v && v.trim()) actions.updateAttachment(at.id, { name: v.trim() }); },
+          async rename(el) { const at = sel.attachment(el.dataset.id); const v = await TI.ui.promptDialog({ title: 'Rename', label: 'Name shown in Tracker (the file in GitHub keeps its name)', value: at.name }); if (v && v.trim()) actions.updateAttachment(at.id, { name: v.trim() }); },
           async del(el) { await removeAttachment(el.dataset.id); },
         });
       },
@@ -189,9 +189,9 @@
 
   async function removeAttachment(id) {
     const at = sel.attachment(id); if (!at) return;
-    if (!(await TI.ui.confirmDialog(`Delete “${at.name}”?`, 'It is removed from TrackIt and deleted from your GitHub repository.'))) return;
+    if (!(await TI.ui.confirmDialog(`Delete “${at.name}”?`, 'It is removed from Tracker and deleted from your GitHub repository.'))) return;
     try { if (GH().configured()) await GH().remove(at); actions.deleteAttachment(id); TI.ui.toast('Attachment deleted', { icon: 'delete' }); } catch (e) {
-      if (await TI.ui.confirmDialog('Could not delete the file on GitHub', `${e.message} Remove it from TrackIt anyway? (The file stays in the repo.)`, 'Remove from TrackIt', 'danger')) actions.deleteAttachment(id);
+      if (await TI.ui.confirmDialog('Could not delete the file on GitHub', `${e.message} Remove it from Tracker anyway? (The file stays in the repo.)`, 'Remove from Tracker', 'danger')) actions.deleteAttachment(id);
     }
   }
 
@@ -262,7 +262,7 @@
   }
 
   async function disconnectGithub() {
-    if (!(await TI.ui.confirmDialog('Disconnect GitHub on this device?', 'The token is removed from this browser. Your files stay in the repository and stay attached in TrackIt; connect again to open them.', 'Disconnect', 'danger'))) return;
+    if (!(await TI.ui.confirmDialog('Disconnect GitHub on this device?', 'The token is removed from this browser. Your files stay in the repository and stay attached in Tracker; connect again to open them.', 'Disconnect', 'danger'))) return;
     GH().clear(); TI.store.bump();
     TI.ui.toast('GitHub disconnected on this device', { icon: 'link_off' });
   }

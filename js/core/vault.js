@@ -3,7 +3,7 @@
 // Your connection secrets – the Apps Script URL + secret key and the GitHub token – are encrypted with a
 // passphrase (PBKDF2-SHA256, 600k rounds → AES-256-GCM) into a small vault. The vault can sit in public:
 // upload it as vault.json next to index.html, or share it as a setup link / connection code (TRACKIT2:…).
-// Opening TrackIt on any device then only needs the passphrase. The passphrase is never stored.
+// Opening Tracker on any device then only needs the passphrase. The passphrase is never stored.
 //
 // While locked the secrets are removed from this browser (only the vault stays). After 30 minutes without
 // activity (setting) the app locks again. Optionally the cached study data is cleared too.
@@ -242,14 +242,14 @@
 
   function showLock(reason) {
     return new Promise((resolve) => {
-      const el = document.createElement('div'); el.className = 'lock-screen'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'TrackIt is locked');
+      const el = document.createElement('div'); el.className = 'lock-screen'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Tracker is locked');
       document.body.appendChild(el); document.body.classList.add('is-locked');
       let fails = +(sessionStorage.getItem('ti.vfails') || 0); let waitUntil = +(sessionStorage.getItem('ti.vwait') || 0);
       const card = (inner) => `<div class="lock-card">${TI.ui.logo(44)}${inner}</div>`;
       function viewUnlock(msg) {
-        el.innerHTML = card(`<h1>TrackIt is locked</h1>
+        el.innerHTML = card(`<h1>Tracker is locked</h1>
           <p class="muted">${reason === 'idle' ? `Locked after ${opts().autoLock} minutes without activity. ` : ''}Enter your passphrase to open your study data.</p>
-          <form id="vl-form" autocomplete="off"><input type="text" name="username" value="TrackIt" autocomplete="username" hidden />
+          <form id="vl-form" autocomplete="off"><input type="text" name="username" value="Tracker" autocomplete="username" hidden />
             <div class="pw-wrap"><input class="input lg" id="vl-pass" type="password" autocomplete="current-password" spellcheck="false" placeholder="Passphrase" aria-label="Passphrase" /><button type="button" class="icon-btn sm muted" data-pw="vl-pass" aria-label="Show passphrase">${U.icon('visibility')}</button></div>
             <div class="lock-err" id="vl-err" role="alert">${msg ? U.esc(msg) : ''}</div>
             <button class="btn primary lg block" id="vl-go" type="submit">${U.icon('lock_open')}Unlock</button></form>
@@ -276,7 +276,7 @@
       function viewForgot() {
         const c = S.get('conn') || {};
         el.innerHTML = card(`<h1>Forgot your passphrase?</h1>
-          <p class="muted small">Nothing is lost. Reconnect with your sheet's details – in the sheet open <b>TrackIt › Connection details</b> – then choose a new passphrase.</p>
+          <p class="muted small">Nothing is lost. Reconnect with your sheet's details – in the sheet open <b>Tracker › Connection details</b> – then choose a new passphrase.</p>
           <div class="field"><label>Web app URL</label><input class="input" id="vf-url" value="${U.esc(c.url || '')}" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false" autocomplete="off" /></div>
           <div class="field"><label>Secret key</label><input class="input" id="vf-key" type="password" spellcheck="false" autocomplete="off" /></div>
           <div class="lock-err" id="vf-err" role="alert"></div>
@@ -316,7 +316,7 @@
     });
   }
 
-  // Boot gate: resolves once TrackIt may load (no lock, still unlocked, or unlocked now)
+  // Boot gate: resolves once Tracker may load (no lock, still unlocked, or unlocked now)
   async function gate() {
     const site = await siteVault();
     if (site) adopt(site);

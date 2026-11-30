@@ -81,7 +81,7 @@
             actions.addSources(pid, items); a.close();
             TI.ui.toast(items.length > 1 ? `${items.length} sources added – rename them from their ⋮ menu` : 'Source added', { icon: 'add_link' });
           },
-          async del() { if (await TI.ui.confirmDialog(`Delete “${src.name}”?`, 'Only the link is removed from TrackIt.', 'Delete')) { actions.deleteSource(src.id); a.close(); } },
+          async del() { if (await TI.ui.confirmDialog(`Delete “${src.name}”?`, 'Only the link is removed from Tracker.', 'Delete')) { actions.deleteSource(src.id); a.close(); } },
         });
         setTimeout(() => $('#src-url').focus(), 80);
       },
@@ -98,7 +98,7 @@
       ...(i > 0 ? [{ icon: 'arrow_upward', label: 'Move up', onClick: () => actions.moveSource(id, -1) }] : []),
       ...(i < list.length - 1 ? [{ icon: 'arrow_downward', label: 'Move down', onClick: () => actions.moveSource(id, 1) }] : []),
       { sep: true },
-      { icon: 'delete', label: 'Delete', danger: true, onClick: async () => { if (await TI.ui.confirmDialog(`Delete “${x.name}”?`, 'Only the link is removed from TrackIt.', 'Delete')) actions.deleteSource(id); } },
+      { icon: 'delete', label: 'Delete', danger: true, onClick: async () => { if (await TI.ui.confirmDialog(`Delete “${x.name}”?`, 'Only the link is removed from Tracker.', 'Delete')) actions.deleteSource(id); } },
     ]);
   }
 

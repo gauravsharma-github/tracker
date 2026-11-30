@@ -35,11 +35,11 @@
   function friendly(e) {
     const m = (e && e.message) || String(e);
     if (e && e.code === 'no_sheet') return m;
-    if (e && e.code === 'no_key') return 'AI is not set up yet: in your Google Sheet open TrackIt › Set Gemini API key.';
-    if (e && e.code === 'busy') return 'Gemini is very busy right now (high demand) – every model TrackIt tried was busy. Try again in a few minutes, or do it in Claude instead.';
-    if (e && e.code === 'rate_limit') return 'The free Gemini limits are used up for now on every model TrackIt tried. Wait a minute (or until tomorrow for the daily limit), or do it in Claude instead.';
-    if (e && e.code === 'bad_key') return 'Gemini rejected the API key. Set it again in your sheet: TrackIt › Set Gemini API key.';
-    if (e && e.code === 'bad_model') return 'That Gemini model is not available. In your sheet choose TrackIt › Choose AI model and leave it empty for the default.';
+    if (e && e.code === 'no_key') return 'AI is not set up yet: in your Google Sheet open Tracker › Set Gemini API key.';
+    if (e && e.code === 'busy') return 'Gemini is very busy right now (high demand) – every model Tracker tried was busy. Try again in a few minutes, or do it in Claude instead.';
+    if (e && e.code === 'rate_limit') return 'The free Gemini limits are used up for now on every model Tracker tried. Wait a minute (or until tomorrow for the daily limit), or do it in Claude instead.';
+    if (e && e.code === 'bad_key') return 'Gemini rejected the API key. Set it again in your sheet: Tracker › Set Gemini API key.';
+    if (e && e.code === 'bad_model') return 'That Gemini model is not available. In your sheet choose Tracker › Choose AI model and leave it empty for the default.';
     if (/Unknown operation/i.test(m)) return 'Your sheet script is too old for AI. Update backend/Code.gs to version 4 (see backend/SETUP.md) and deploy a new version.';
     if (/abort/i.test(m)) return 'The AI took too long to answer. Try again.';
     return m;

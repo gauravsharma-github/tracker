@@ -56,7 +56,7 @@
 
   function sheetsRows() {
     if (TI.api.mode() !== 'sheets') {
-      return `<div class="set-row">${U.icon('table_chart')}<div class="txt"><div class="ttl">Google Sheet backend</div><div class="sub">Keep your data in your own Google Sheet and use TrackIt on every device. Free, private to your Google account.</div></div><button class="btn sm primary" data-act="sheet-connect">Connect</button></div>
+      return `<div class="set-row">${U.icon('table_chart')}<div class="txt"><div class="ttl">Google Sheet backend</div><div class="sub">Keep your data in your own Google Sheet and use Tracker on every device. Free, private to your Google account.</div></div><button class="btn sm primary" data-act="sheet-connect">Connect</button></div>
         <div class="set-row">${U.icon('info')}<div class="txt"><div class="sub">Right now everything is stored only in this browser. Export a backup below if you clear browser data.</div></div></div>`;
     }
     const c = TI.api.connection() || {}; const d = TI.sync.describe(TI.api.syncStatus());
@@ -127,7 +127,7 @@
           <div>
             ${TI.api.mode() === 'sheets' ? '' : `<div class="pro-banner ${pro ? 'is-pro' : ''}" data-act="nav" data-to="/pro">
               <span class="crown-bubble">${U.icon('crown', 'fill')}</span>
-              <div class="grow"><b>${pro ? `${TI.config.pro.name} · ${acc.plan === 'lifetime' ? 'Lifetime' : 'Yearly'}` : `Upgrade to ${TI.config.pro.name}`}</b><span>${pro ? 'Thank you for supporting TrackIt!' : 'Unlimited projects, all sounds, wallpapers and cloud backup'}</span></div>${U.icon('chevron_right')}
+              <div class="grow"><b>${pro ? `${TI.config.pro.name} · ${acc.plan === 'lifetime' ? 'Lifetime' : 'Yearly'}` : `Upgrade to ${TI.config.pro.name}`}</b><span>${pro ? 'Thank you for supporting Tracker!' : 'Unlimited projects, all sounds, wallpapers and cloud backup'}</span></div>${U.icon('chevron_right')}
             </div>`}
             <div class="set-group-title">Sync &amp; backup</div>
             <div class="set-group">${sheetsRows()}</div>
@@ -155,7 +155,7 @@
               <div class="set-row">${U.icon('notifications')}<div class="txt"><div class="ttl">Daily reminder</div><div class="sub">A nudge if you haven't studied yet</div></div>${toggle('reminderOn')}</div>
               ${st.reminderOn ? `<div class="set-row">${U.icon('alarm_on')}<div class="txt"><div class="ttl">Reminder time</div></div><input class="input" type="time" value="${st.reminderTime}" data-change="reminderTime" style="width:auto;min-height:38px" /></div>` : ''}
               <div class="set-row">${U.icon('music_note')}<div class="txt"><div class="ttl">Subtle reminder sound</div></div>${toggle('reminderSound')}<button class="icon-btn sm" data-act="test-reminder" aria-label="Test reminder">${U.icon('play_arrow', 'fill')}</button></div>
-              <div class="set-row">${U.icon('notifications_active')}<div class="txt"><div class="ttl">Browser notifications</div><div class="sub">${notif === 'granted' ? 'Allowed' : notif === 'denied' ? 'Blocked in browser settings' : notif === 'unsupported' ? 'Not supported in this browser' : 'Not allowed yet'} · reminders work while TrackIt is open</div></div>${notif === 'default' ? '<button class="btn sm" data-act="ask-notify">Allow</button>' : ''}</div>
+              <div class="set-row">${U.icon('notifications_active')}<div class="txt"><div class="ttl">Browser notifications</div><div class="sub">${notif === 'granted' ? 'Allowed' : notif === 'denied' ? 'Blocked in browser settings' : notif === 'unsupported' ? 'Not supported in this browser' : 'Not allowed yet'} · reminders work while Tracker is open</div></div>${notif === 'default' ? '<button class="btn sm" data-act="ask-notify">Allow</button>' : ''}</div>
             </div>
             <div class="set-group-title">Focus sounds</div>
             <div class="set-group">
@@ -222,7 +222,7 @@
       'export-csv': () => {
         const rows = [['Date', 'Start', 'Minutes', 'Project', 'Subject', 'Topic', 'Mode']];
         state.sessions.slice().sort((a, b) => a.start - b.start).forEach((s) => { const p = sel.project(s.projectId); const sj = sel.subject(s.subjectId); const n = s.nodeId ? sel.node(s.nodeId) : null; rows.push([U.dayKey(s.start), U.fmtTime(s.start, false), Math.round(s.duration / 60), p ? p.name : '', sj ? sj.name : '', n ? n.title : '', s.manual ? 'manual' : s.mode]); });
-        U.download(`trackit-sessions-${U.today()}.csv`, rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n'), 'text/csv');
+        U.download(`tracker-sessions-${U.today()}.csv`, rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n'), 'text/csv');
       },
       'reset-demo': async () => { if (await TI.ui.confirmDialog('Reset demo data?', 'Your current data in this browser will be replaced with the sample projects.', 'Reset', 'danger')) { await actions.resetDemo(); TI.router.go('/'); TI.ui.toast('Demo data restored', { icon: 'restart_alt' }); } },
       'clear-all': async () => { if (await TI.ui.confirmDialog('Delete all data?', `All projects, sessions, flashcards and notes ${TI.api.mode() === 'sheets' ? 'in your Google Sheet and this browser' : 'in this browser'} will be deleted. Export a backup first if you want to keep them.`, 'Delete everything', 'danger')) { try { await actions.clearAll(); TI.router.go('/'); } catch (e) { TI.ui.toast(e.message, { icon: 'error' }); } } },

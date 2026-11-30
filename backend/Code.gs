@@ -1,7 +1,7 @@
 /**
  * @OnlyCurrentDoc
  *
- * TrackIt – Google Sheets backend (Apps Script web app)
+ * Tracker – Google Sheets backend (Apps Script web app)
  * ------------------------------------------------------
  * Paste this whole file into Extensions › Apps Script of an empty Google Sheet,
  * run setup() once, then Deploy › New deployment › Web app
@@ -53,7 +53,7 @@ var MAX_CELL = 49000;
 // ---------------------------------------------------------------- Entry points
 
 function doGet() {
-  return ContentService.createTextOutput('TrackIt backend v' + BACKEND_VERSION + ' is running. Connect from TrackIt › Settings › Google Sheet.');
+  return ContentService.createTextOutput('Tracker backend v' + BACKEND_VERSION + ' is running. Connect from Tracker › Settings › Google Sheet.');
 }
 
 function doPost(e) {
@@ -91,7 +91,7 @@ function out_(obj) {
 
 // ---------------------------------------------------------------- Setup & menu
 
-/** Run once from the editor (or TrackIt › Set up tabs). Safe to run again. */
+/** Run once from the editor (or Tracker › Set up tabs). Safe to run again. */
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   Object.keys(SCHEMA).forEach(function (name) { table_(ss, name); });
@@ -99,15 +99,15 @@ function setup() {
   var first = ss.getSheetByName('Sheet1');
   if (first && ss.getSheets().length > 1 && first.getLastRow() === 0) ss.deleteSheet(first);
   var token = ensureToken_();
-  Logger.log('TrackIt is set up. Secret key: ' + token);
+  Logger.log('Tracker is set up. Secret key: ' + token);
   try {
-    SpreadsheetApp.getUi().alert('TrackIt is set up', 'Secret key:\n\n' + token + '\n\nNext: Deploy › New deployment › Web app (Execute as: Me, Who has access: Anyone). Then open TrackIt › Connection details.', SpreadsheetApp.getUi().ButtonSet.OK);
+    SpreadsheetApp.getUi().alert('Tracker is set up', 'Secret key:\n\n' + token + '\n\nNext: Deploy › New deployment › Web app (Execute as: Me, Who has access: Anyone). Then open Tracker › Connection details.', SpreadsheetApp.getUi().ButtonSet.OK);
   } catch (e) { /* run from the editor: see the execution log */ }
   return token;
 }
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('TrackIt')
+  SpreadsheetApp.getUi().createMenu('Tracker')
     .addItem('Connection details', 'showConnection')
     .addItem('Set up / repair tabs', 'setup')
     .addSeparator()
@@ -121,13 +121,13 @@ function onOpen() {
 }
 
 // ---------------------------------------------------------------- AI (Google Gemini)
-// TrackIt sends prompts here; this script adds your Gemini API key (kept in Script Properties, never sent to the
+// Tracker sends prompts here; this script adds your Gemini API key (kept in Script Properties, never sent to the
 // browser) and calls the Gemini API. Get a key at https://aistudio.google.com/apikey
 var AI_DEFAULT_MODEL = 'gemini-flash-latest';
 // Tried in order after your main model when it is busy (HTTP 503 "high demand"), over its free limit (429 –
-// free limits are per model) or not available (404). Change with TrackIt › Set backup AI models.
+// free limits are per model) or not available (404). Change with Tracker › Set backup AI models.
 var AI_DEFAULT_BACKUPS = ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
-var AI_TIME_BUDGET_MS = 80000; // stay well inside TrackIt's 2-minute wait
+var AI_TIME_BUDGET_MS = 80000; // stay well inside Tracker's 2-minute wait
 
 function aiCfg_() {
   var p = PropertiesService.getScriptProperties();
@@ -146,7 +146,7 @@ var AI_RETRY_ = { 500: 1, 502: 1, 503: 1, 504: 1 };
 /** req: { system, contents: [{ role: 'user'|'model', parts: [{ text } | { inline_data: { mime_type, data } }] }], json, temperature, maxTokens } */
 function aiCall_(req) {
   var c = aiCfg_();
-  if (!c.key) return { ok: false, code: 'no_key', error: 'No Gemini API key yet. In your sheet open TrackIt › Set Gemini API key.' };
+  if (!c.key) return { ok: false, code: 'no_key', error: 'No Gemini API key yet. In your sheet open Tracker › Set Gemini API key.' };
   var gen = { temperature: req.temperature == null ? 0.7 : Number(req.temperature), maxOutputTokens: Number(req.maxTokens) || 8192 };
   if (req.json) gen.responseMimeType = 'application/json';
   var body = { contents: req.contents || [], generationConfig: gen };
@@ -215,9 +215,9 @@ function setAiBackups() {
 }
 
 function testAi() {
-  var r = aiCall_({ contents: [{ role: 'user', parts: [{ text: 'Reply with exactly: TrackIt AI is ready' }] }], temperature: 0, maxTokens: 256 });
+  var r = aiCall_({ contents: [{ role: 'user', parts: [{ text: 'Reply with exactly: Tracker AI is ready' }] }], temperature: 0, maxTokens: 256 });
   var msg = r.ok ? 'Working ✓  (' + r.model + (r.fallback ? ' – a backup model; the main one was busy' : '') + ')\n\n' + r.text : 'Not working: ' + r.error;
-  try { SpreadsheetApp.getUi().alert('TrackIt AI', msg + (r.ok ? '\n\nNow deploy a new version (Deploy › Manage deployments › ✏️ › New version) if you have not yet.' : ''), SpreadsheetApp.getUi().ButtonSet.OK); } catch (e) { Logger.log(msg); }
+  try { SpreadsheetApp.getUi().alert('Tracker AI', msg + (r.ok ? '\n\nNow deploy a new version (Deploy › Manage deployments › ✏️ › New version) if you have not yet.' : ''), SpreadsheetApp.getUi().ButtonSet.OK); } catch (e) { Logger.log(msg); }
   return r;
 }
 
@@ -225,12 +225,12 @@ function showConnection() {
   var ui = SpreadsheetApp.getUi();
   var url = '';
   try { url = ScriptApp.getService().getUrl() || ''; } catch (e) { url = ''; }
-  ui.alert('TrackIt connection',
+  ui.alert('Tracker connection',
     'Web app URL:\n' + (url || '(not deployed yet – Deploy › New deployment › Web app)') +
     (url && /\/dev$/.test(url) ? '\n(This is the test URL. Copy the one ending in /exec from Deploy › Manage deployments.)' : '') +
     (url ? '\n(Google sometimes shows an older deployment here. If it does not open, copy the Web app URL from Deploy › Manage deployments instead.)' : '') +
     '\n\nSecret key:\n' + ensureToken_() +
-    '\n\nIn TrackIt open Settings › Google Sheet › Connect and paste both.', ui.ButtonSet.OK);
+    '\n\nIn Tracker open Settings › Google Sheet › Connect and paste both.', ui.ButtonSet.OK);
 }
 
 function rotateKey() {

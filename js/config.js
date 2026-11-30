@@ -1,11 +1,11 @@
 // App-wide constants. Change the name, plans and limits here.
-// TrackIt is an existing product by vinztech.app – put your own name and logo here before releasing publicly.
+// App name and branding. (Internal ids such as the 'trackit.v1.' storage prefix and TRACKIT1/2 codes stay as they are so existing data, links and vaults keep working.)
 window.TI = window.TI || {};
 (function (TI) {
   TI.config = {
-    appName: 'TrackIt',
-    tagline: 'Study Tracker & Timer',
-    version: '1.7.0 (web UI)',
+    appName: 'Tracker',
+    tagline: 'Study progress & focus timer',
+    version: '1.8.0 (web UI)',
     storagePrefix: 'trackit.v1.',
     links: { privacy: '', terms: '', support: '' },
 
@@ -45,7 +45,7 @@ window.TI = window.TI || {};
     // Free plan limits; Pro removes them. Prices are placeholders.
     limits: { projects: 3, subjectsPerProject: 8 },
     pro: {
-      name: 'TrackIt Pro',
+      name: 'Tracker Pro',
       plans: [
         { id: 'yearly', label: 'Yearly', price: '₹399', per: '/year', note: '₹33/month' },
         { id: 'lifetime', label: 'Lifetime', price: '₹799', per: 'one time', note: 'Best value', best: true },

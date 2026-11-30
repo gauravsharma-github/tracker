@@ -35,10 +35,10 @@
           <div class="st-actions">
             <button class="share-act" data-act="st-file" data-id="${p.id}">${U.icon('description', 'fill')}<span class="grow"><b>Share Template as File</b><span>Share your template as a .json file</span></span>${U.icon('chevron_right')}</button>
             <button class="share-act" data-act="st-copy" data-id="${p.id}">${U.icon('content_copy')}<span class="grow"><b>Copy JSON code</b><span>Copy the template's JSON code</span></span>${U.icon('chevron_right')}</button>
-            <button class="share-act" data-act="st-link" data-id="${p.id}">${U.icon('link')}<span class="grow"><b>Get share link</b><span>Generate a link that opens this template in TrackIt</span></span>${U.icon('chevron_right')}</button>
+            <button class="share-act" data-act="st-link" data-id="${p.id}">${U.icon('link')}<span class="grow"><b>Get share link</b><span>Generate a link that opens this template in Tracker</span></span>${U.icon('chevron_right')}</button>
             <label class="share-act toggle"><span class="ms">task_alt</span><span class="grow"><b>Include my progress</b><span>Completed topics stay ticked after import. Off = a clean template.</span></span>
               <span class="switch"><input type="checkbox" data-change="st-progress" ${withProgress ? 'checked' : ''} /><span></span></span></label>
-            <p class="small faint">Friends import it under <b>Templates › From a friend</b> (file or JSON code), or just open the link. The file uses the same format as the TrackIt app.</p>
+            <p class="small faint">Friends import it under <b>Templates › From a friend</b> (file or JSON code), or just open the link. The file uses the same format as the TrackIt Android app, so it works there too.</p>
           </div>
         </div>`;
     },

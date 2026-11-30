@@ -4,7 +4,7 @@
 // that repo only) are saved in this browser only – never in the code.
 //
 // Limits (GitHub): up to 100 MB per file through this API; keep a repo under ~1 GB (5 GB at most).
-// TrackIt caps PDFs at 25 MB and audio at 95 MB.
+// Tracker caps PDFs at 25 MB and audio at 95 MB.
 (function (TI) {
   const S = TI.storage;
   const U = TI.util;
@@ -77,7 +77,7 @@
   async function upload(file, path, { onProgress, message } = {}) {
     const c = cfg(); if (!configured()) throw new Error('Connect a GitHub repository first (Settings › Attachments).');
     const content = await readBase64(file, onProgress);
-    const body = { message: message || `TrackIt: add ${path}`, content };
+    const body = { message: message || `Tracker: add ${path}`, content };
     if (c.branch && !c.empty) body.branch = c.branch;
     const url = `${apiBase(c)}/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${encPath(path)}`;
     const send = () => new Promise((resolve, reject) => {
@@ -129,7 +129,7 @@
   async function remove(att) {
     const c = cfg(); if (!configured()) throw new Error('Not connected to GitHub.');
     const repoPath = `/repos/${repoOf(c, att).split('/').map(encodeURIComponent).join('/')}/contents/${encPath(att.path)}`;
-    const del = (sha) => req(c, 'DELETE', repoPath, { body: { message: `TrackIt: delete ${att.path}`, sha, ...(att.branch || c.branch ? { branch: att.branch || c.branch } : {}) }, what: 'file' });
+    const del = (sha) => req(c, 'DELETE', repoPath, { body: { message: `Tracker: delete ${att.path}`, sha, ...(att.branch || c.branch ? { branch: att.branch || c.branch } : {}) }, what: 'file' });
     try { await del(att.sha); } catch (e) {
       if (e.status === 404) return; // already gone
       if (e.status === 409 || e.status === 422) {

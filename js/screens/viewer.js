@@ -14,7 +14,7 @@
       const a = sel.attachment(ctx.params[0]);
       if (!a) {
         return `<div class="viewer"><div class="viewer-bar"><button class="icon-btn" data-act="viewer-close" aria-label="Close">${U.icon('close')}</button><b class="grow">Attachment</b></div>
-          ${TI.ui.empty('search_off', 'Attachment not found', 'It may have been deleted, or this device has not synced yet.', '<button class="btn primary" data-act="nav" data-to="/">Open TrackIt</button>')}</div>`;
+          ${TI.ui.empty('search_off', 'Attachment not found', 'It may have been deleted, or this device has not synced yet.', '<button class="btn primary" data-act="nav" data-to="/">Open Tracker</button>')}</div>`;
       }
       const t = TI.attach.targetInfo(a.subjectId, a.nodeId);
       const color = t.s ? t.s.color : 'var(--primary)';

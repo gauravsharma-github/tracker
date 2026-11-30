@@ -87,7 +87,7 @@
   function parseJson(text) {
     let j; try { j = JSON.parse(String(text).trim().replace(/^```(?:json)?\s*|```\s*$/g, '')); } catch (e) { throw new Error("That isn't valid JSON."); }
     if (j && j.roadmap) j = j.roadmap;
-    if (!j || !j.name || !Array.isArray(j.phases)) throw new Error('This is not a TrackIt roadmap (it needs "name" and "phases").');
+    if (!j || !j.name || !Array.isArray(j.phases)) throw new Error('This is not a Tracker roadmap (it needs "name" and "phases").');
     j.phases = j.phases.map((ph) => (Array.isArray(ph) ? ph : [ph])).filter((ph) => ph.length);
     return j;
   }

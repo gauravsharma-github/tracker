@@ -164,7 +164,7 @@
       'iv-len': (el) => { sess.len = +el.dataset.v; actions().updateSettings({ aiInterviewLen: sess.len }); rerender(); },
       'iv-start': async () => {
         const st = await TI.ai.status();
-        if (!st.configured) { TI.ui.dialog({ title: 'AI is not set up yet', html: `<p>${U.esc(st.noSheet ? 'Connect your Google Sheet first (Settings › Google Sheet backend). AI runs through your sheet so your key stays private.' : st.oldScript ? 'Update your sheet script to version 4 (backend/SETUP.md › Updating) and deploy a new version.' : 'In your Google Sheet open TrackIt › Set Gemini API key, then deploy a new version. Details in Settings › AI.')}</p>`, buttons: [{ label: 'OK', kind: 'primary', primary: true, value: () => true }] }); return; }
+        if (!st.configured) { TI.ui.dialog({ title: 'AI is not set up yet', html: `<p>${U.esc(st.noSheet ? 'Connect your Google Sheet first (Settings › Google Sheet backend). AI runs through your sheet so your key stays private.' : st.oldScript ? 'Update your sheet script to version 4 (backend/SETUP.md › Updating) and deploy a new version.' : 'In your Google Sheet open Tracker › Set Gemini API key, then deploy a new version. Details in Settings › AI.')}</p>`, buttons: [{ label: 'OK', kind: 'primary', primary: true, value: () => true }] }); return; }
         ask();
       },
       'iv-send': () => send(sess.draft),

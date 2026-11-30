@@ -6,7 +6,7 @@
   function setupHelp(st) {
     if (st.noSheet) return 'AI runs through your Google Sheet so your key stays private. Connect the sheet first: Settings › Google Sheet backend.';
     if (st.oldScript) return 'Your sheet script is too old for AI. Update backend/Code.gs to version 4 (backend/SETUP.md › Updating) and deploy a new version.';
-    return 'In your Google Sheet open TrackIt › Set Gemini API key (free key from aistudio.google.com/apikey), then Deploy › Manage deployments › ✏️ › New version. Details: Settings › AI.';
+    return 'In your Google Sheet open Tracker › Set Gemini API key (free key from aistudio.google.com/apikey), then Deploy › Manage deployments › ✏️ › New version. Details: Settings › AI.';
   }
   async function ensureReady(onClaude) {
     const st = await TI.ai.status(true);
@@ -93,7 +93,7 @@
       <li><div class="cl-h">Copy the prompt</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="copy">${U.icon('content_copy')}Copy prompt</button><details class="cl-peek"><summary class="small muted">See it</summary><textarea class="textarea mono" rows="6" readonly>${U.esc(prompt)}</textarea></details></div></li>
       <li><div class="cl-h">Paste it into Claude</div><div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn" href="${CLAUDE_URL}" target="_blank" rel="noopener">${U.icon('open_in_new')}Open Claude</a><span class="small muted">${tip || 'A new chat, any model.'}</span></div>
         ${pdfs.length ? `<div class="small muted" style="margin-top:8px">Want Claude to use your PDF notes? Download and attach them in Claude:</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${pdfs.map((a, i) => `<button class="btn sm ghost" data-act="pdf" data-i="${i}">${U.icon('download')}${U.esc(a.name)}</button>`).join('')}</div>` : ''}</li>
-      <li><div class="cl-h">Paste Claude's reply here</div><textarea class="textarea" id="cl-reply" rows="5" placeholder="Paste Claude's whole reply – TrackIt finds the JSON block in it"></textarea><div id="cl-err"></div></li>
+      <li><div class="cl-h">Paste Claude's reply here</div><textarea class="textarea" id="cl-reply" rows="5" placeholder="Paste Claude's whole reply – Tracker finds the JSON block in it"></textarea><div id="cl-err"></div></li>
     </ol>`;
   }
   const copyPrompt = async (prompt) => { const ok = await U.copy(prompt); TI.ui.toast(ok ? 'Prompt copied – paste it into Claude' : 'Could not copy – use “See it” and copy by hand', { icon: ok ? 'content_copy' : 'error' }); };

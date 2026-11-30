@@ -57,7 +57,7 @@
     async exportAll() { const d = backend().snapshot(); delete d.account; return { app: TI.config.appName, version: 1, exportedAt: new Date().toISOString(), data: d }; },
     async importAll(json) {
       const d = json && json.data ? json.data : json;
-      if (!d || !Array.isArray(d.projects)) throw new Error('Not a TrackIt backup file');
+      if (!d || !Array.isArray(d.projects)) throw new Error('Not a Tracker backup file');
       return backend().replaceAll(d);
     },
     async resetDemo() { return local().resetDemo(); },
@@ -70,7 +70,7 @@
     // Step 1: check the URL + key and see what the sheet already holds
     async testConnection(url, token) {
       if (!validUrl(url)) throw new Error('That does not look like an Apps Script web app URL (it should end in /exec).');
-      if (!token) throw new Error('Enter the secret key shown in your sheet (TrackIt › Connection details).');
+      if (!token) throw new Error('Enter the secret key shown in your sheet (Tracker › Connection details).');
       return sheets().ping({ url, token });
     },
     // Step 2: connect. initial = 'remote' (use the sheet's data) | 'upload' (send this browser's data) | 'empty'

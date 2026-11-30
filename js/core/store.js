@@ -481,7 +481,7 @@
     async purchasePro(plan) { state.account = await api.purchasePro(plan); bump(); },
     async restorePurchase() { state.account = await api.restorePurchase(); bump(); return state.account.pro; },
     async cancelPro() { state.account = await api.cancelProForTesting(); bump(); },
-    async exportBackup() { const json = await api.exportAll(); U.download(`trackit-backup-${U.today()}.json`, JSON.stringify(json, null, 2)); },
+    async exportBackup() { const json = await api.exportAll(); U.download(`tracker-backup-${U.today()}.json`, JSON.stringify(json, null, 2)); },
     async importBackup(json) { const d = await api.importAll(json); Object.assign(state, d); bump(); },
     async resetDemo() { const d = await api.resetDemo(); Object.assign(state, d); TI.timer && TI.timer.reset(); bump(); },
     async clearAll() { const d = await api.clearAll(); Object.assign(state, d); TI.timer && TI.timer.reset(); bump(); },

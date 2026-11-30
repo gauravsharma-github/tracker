@@ -77,7 +77,7 @@
       if (mode === 'empty') return `<div class="field"><label>Name</label><input class="input" id="rm-name" maxlength="60" placeholder="e.g. Salesforce Architect 2027" /></div>
         <div class="field"><label>What is it for? <span class="faint">(optional)</span></label><textarea class="textarea" id="rm-desc" rows="2" maxlength="300"></textarea></div>`;
       return `<div class="field"><label>Roadmap JSON</label><textarea class="textarea mono" id="rm-json" rows="9" placeholder='{"trackitRoadmap":1,"name":"…","phases":[[{"title":"…","chapters":["…"]}]]}'></textarea>
-        <div class="hint">Paste a roadmap someone exported from TrackIt, or <button class="link-btn" data-act="file">choose a .json file</button>. Tip: ask Claude or ChatGPT to “write a TrackIt roadmap JSON for …” in this shape.</div></div>
+        <div class="hint">Paste a roadmap someone exported from Tracker, or <button class="link-btn" data-act="file">choose a .json file</button>. Tip: ask Claude or ChatGPT to “write a Tracker roadmap JSON for …” in this shape.</div></div>
         <input type="file" id="rm-file" accept=".json,application/json" hidden />`;
     };
     const tabs = () => TI.ui.seg([{ id: 'ready', label: 'Ready-made' }, { id: 'empty', label: 'Start empty' }, { id: 'json', label: 'Import JSON' }], mode, 'mode');

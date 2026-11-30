@@ -75,7 +75,7 @@
         <div>
           <div class="row between" style="margin:4px 0 12px"><h3 style="font-size:17px;font-weight:500">Cards in subject (${cards.length})</h3>
             ${cards.length > 4 ? `<div class="input-icon" style="width:min(260px,50%)">${U.icon('search')}<input class="input" style="min-height:36px;padding-top:6px;padding-bottom:6px" placeholder="Search cards" value="${U.esc(state.ui.cardQuery || '')}" data-input="card-search" /></div>` : ''}</div>
-          ${list.length ? `<div class="fc-list">${list.map((c) => cardItem(c, s)).join('')}</div>` : cards.length ? TI.ui.empty('search_off', 'No matching cards') : TI.ui.empty('style', 'No cards yet', 'Add question-and-answer cards. TrackIt schedules reviews so you see each card just before you would forget it.', `<button class="btn soft-tint" data-act="cards-add" data-id="${s.id}">${U.icon('add')}Add Cards</button>`)}
+          ${list.length ? `<div class="fc-list">${list.map((c) => cardItem(c, s)).join('')}</div>` : cards.length ? TI.ui.empty('search_off', 'No matching cards') : TI.ui.empty('style', 'No cards yet', 'Add question-and-answer cards. Tracker schedules reviews so you see each card just before you would forget it.', `<button class="btn soft-tint" data-act="cards-add" data-id="${s.id}">${U.icon('add')}Add Cards</button>`)}
         </div>
       </div>
       <button class="fab" data-act="cards-add" data-id="${s.id}">${U.icon('add')}Add Cards</button>

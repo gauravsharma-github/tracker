@@ -15,7 +15,7 @@
     const p = sel.activeProject(); const today = U.today();
     const s = o.scope !== 'project' ? sel.subject(o.scope) : null;
     const st = TI.stats;
-    const name = s ? s.name : p ? p.name : 'TrackIt';
+    const name = s ? s.name : p ? p.name : 'Tracker';
     const ratio = s ? st.subjectRatio(state, s.id) : p ? st.projectRatio(state, p.id) : 0;
     const fn = s ? (d) => st.subjectDay(state, s.id, d) : (d) => (p ? st.projectDay(state, p.id, d) : 0);
     const total = s ? st.subjectTime(state, s.id) : p ? st.projectTime(state, p.id) : 0;
@@ -78,7 +78,10 @@
     const by = H - 150; const lx = W - pad - 380; const ls = 84;
     const g = x.createLinearGradient(lx, by, lx + ls, by + ls); g.addColorStop(0, '#5A74FF'); g.addColorStop(1, '#3550F0');
     rr(x, lx, by, ls, ls, 21); x.fillStyle = g; x.fill();
-    x.beginPath(); x.arc(lx + ls / 2, by + ls / 2, ls * 0.25, Math.PI * 0.75, Math.PI * 0.25); x.strokeStyle = '#fff'; x.lineWidth = ls * 0.11; x.lineCap = 'round'; x.stroke();
+    { const k = ls / 64; const cx = lx + 32 * k; const cy = by + 32 * k; x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#fff';
+      x.globalAlpha = 0.3; x.lineWidth = 6 * k; x.beginPath(); x.arc(cx, cy, 17 * k, 0, Math.PI * 2); x.stroke(); x.globalAlpha = 1;
+      x.beginPath(); x.arc(cx, cy, 17 * k, -Math.PI / 2, Math.PI * 0.9); x.stroke();
+      x.lineWidth = 5 * k; x.beginPath(); x.moveTo(lx + 25 * k, by + 32.5 * k); x.lineTo(lx + 30 * k, by + 37.5 * k); x.lineTo(lx + 39 * k, by + 27.5 * k); x.stroke(); }
     x.fillStyle = '#FFFFFF'; x.font = '700 46px Inter, sans-serif'; x.fillText(TI.config.appName, W - pad - 280, by + 40);
     x.font = '600 32px Inter, sans-serif'; x.fillStyle = 'rgba(255,255,255,.85)';
     x.fillText(`${U.pad(new Date().getDate())}/${U.pad(new Date().getMonth() + 1)}/${new Date().getFullYear()}`, W - pad - 280, by + 84);
@@ -115,15 +118,15 @@
       'share-theme': (el) => actions.setUi({ shareOpts: { ...opts(), theme: el.dataset.v } }),
       'share-days': (el) => actions.setUi({ shareOpts: { ...opts(), days: +el.dataset.v } }),
       'share-color': (el) => { if (el.dataset.lock) return TI.screens.pro.open('share'); actions.setUi({ shareOpts: { ...opts(), color: el.dataset.color } }); },
-      'share-download': async () => { const c = await render(opts()); const b = await toBlob(c); U.download(`trackit-progress-${U.today()}.png`, b, 'image/png'); },
+      'share-download': async () => { const c = await render(opts()); const b = await toBlob(c); U.download(`tracker-progress-${U.today()}.png`, b, 'image/png'); },
       'share-copy': async () => {
         try { const c = await render(opts()); const b = await toBlob(c); await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); TI.ui.toast('Image copied', { icon: 'content_copy' }); } catch (e) { TI.ui.toast('Copying images is not supported here – use Download', { icon: 'info' }); }
       },
       'share-native': async () => {
         try {
-          const c = await render(opts()); const b = await toBlob(c); const f = new File([b], 'trackit-progress.png', { type: 'image/png' });
+          const c = await render(opts()); const b = await toBlob(c); const f = new File([b], 'tracker-progress.png', { type: 'image/png' });
           if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'My study progress', text: `Tracking my progress with ${TI.config.appName}` });
-          else { U.download('trackit-progress.png', b, 'image/png'); TI.ui.toast('Saved the image – share it from your downloads', { icon: 'download' }); }
+          else { U.download('tracker-progress.png', b, 'image/png'); TI.ui.toast('Saved the image – share it from your downloads', { icon: 'download' }); }
         } catch (e) { /* cancelled */ }
       },
     },
