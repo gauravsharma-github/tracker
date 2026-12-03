@@ -82,7 +82,7 @@
       const cd = TI.countdown.html('full');
       return `<div class="page-head"><div><h1>Dashboard</h1><div class="sub">${U.plural(open.length, 'project')}${archived.length ? ` · ${archived.length} archived` : ''}</div></div>
           ${cd ? `<div class="cd-slot desktop-only">${cd}</div>` : '<div class="grow"></div>'}
-          <div class="actions"><button class="btn ghost phone-only" data-act="nav" data-to="/roadmaps">${U.icon('route')}Roadmaps</button>${TI.ui.seg(SORTS, sort, 'ov-sort', 'alt')}<button class="btn primary desktop-only" data-act="nav" data-to="/templates">${U.icon('add')}Add project</button></div></div>
+          <div class="actions"><button class="btn ghost phone-only" data-act="nav" data-to="/roadmaps">${U.icon('route')}Roadmaps</button>${TI.ui.seg(SORTS, sort, 'ov-sort', 'alt')}<button class="btn primary desktop-only" data-act="add-project">${U.icon('add')}Add project</button></div></div>
         ${cd ? `<div class="cd-line phone-only">${TI.countdown.html('compact')}</div>` : ''}
         <div class="kpis ov-kpis">
           ${TI.ui.kpi('today', 'Today', U.fmtDur(TI.stats.allDay(state, today), { noDays: true }), `Goal ${U.fmtMin(state.settings.dailyGoalMin)}`, '#E0AD3C')}
@@ -94,7 +94,7 @@
         ${TI.heatmap.render('all', { weeks: ctx.desktop ? 53 : 20, title: 'Progress Heatmap · all projects' })}
         ${tagBar}
         <div class="pj-grid">${order(open).map((p) => tile(p, facts.get(p.id), current && current.id === p.id)).join('')}
-          <button class="pj-tile pj-add" data-act="nav" data-to="/templates">${U.icon('add_circle')}<b>Add exam / project</b><span>From 1000+ templates, AI or a friend's file</span></button>
+          <button class="pj-tile pj-add" data-act="add-project">${U.icon('add_circle')}<b>Add exam / project</b><span>From JSON (AI or a shared file) or blank</span></button>
         </div>
         ${archived.length ? `<details class="ov-archived"><summary>Archived (${archived.length})</summary><div class="card flat proj-list">${order(archived).map((p) => `<div class="proj-row" style="--c:${p.color}">${TI.ui.ring(facts.get(p.id).ratio, p.color, { size: 40, stroke: 4, labelSize: 10 })}<div class="grow" style="min-width:0"><b class="ellipsis" style="display:block">${U.esc(p.name)}</b><div class="small muted">Updated ${U.timeAgo(facts.get(p.id).updated).toLowerCase()}</div></div><button class="icon-btn muted" data-act="ov-menu" data-id="${p.id}" aria-label="More">${U.icon('more_vert')}</button></div>`).join('')}</div></details>` : ''}`;
     },

@@ -664,3 +664,13 @@ body.is-locked > :not(.lock-screen):not(script) { visibility: hidden; }
 .cd-row small { font-size: 11.5px; color: var(--text-3); }
 .cd-row b { font-weight: 600; text-align: right; white-space: nowrap; }
 @media (max-width: 1280px) { .cd-full .cd-tx { display: none; } }
+
+/* ---------- Add project chooser ---------- */
+.add-opts { display: flex; flex-direction: column; gap: 10px; }
+.add-opt { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--r-lg); border: 1px solid var(--line-2); background: var(--surface-2); text-align: left; transition: border-color .15s, background .15s; }
+.add-opt:hover { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--surface-2)); }
+.add-opt b { display: block; font-size: 15.5px; margin-bottom: 3px; }
+.add-opt small { display: block; color: var(--text-2); font-size: 13px; line-height: 1.45; }
+.add-ic { width: 44px; height: 44px; border-radius: 12px; flex: none; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 18%, transparent); }
+.add-ic .ms { font-size: 24px; }
+a.sb-link { text-decoration: none; }

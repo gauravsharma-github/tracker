@@ -5,7 +5,7 @@ window.TI = window.TI || {};
   TI.config = {
     appName: 'Tracker',
     tagline: 'Study progress & focus timer',
-    version: '1.9.0 (web UI)',
+    version: '1.10.0 (web UI)',
     storagePrefix: 'trackit.v1.',
     links: { privacy: '', terms: '', support: '' },
 

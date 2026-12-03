@@ -13,7 +13,7 @@
     title: 'Share Template',
     render(ctx) {
       const p = sel.project(ctx.params[0]) || sel.activeProject();
-      if (!p) return TI.ui.empty('file_copy', 'No project to share', 'Create an exam or project first.', '<button class="btn primary" data-act="nav" data-to="/templates">Add exam / project</button>');
+      if (!p) return TI.ui.empty('file_copy', 'No project to share', 'Create an exam or project first.', '<button class="btn primary" data-act="add-project">Add exam / project</button>');
       const obj = TI.shareTpl.projectJson(p.id, { withProgress });
       const c = TI.shareTpl.counts(obj);
       const projects = sel.projects();
@@ -38,7 +38,7 @@
             <button class="share-act" data-act="st-link" data-id="${p.id}">${U.icon('link')}<span class="grow"><b>Get share link</b><span>Generate a link that opens this template in Tracker</span></span>${U.icon('chevron_right')}</button>
             <label class="share-act toggle"><span class="ms">task_alt</span><span class="grow"><b>Include my progress</b><span>Completed topics stay ticked after import. Off = a clean template.</span></span>
               <span class="switch"><input type="checkbox" data-change="st-progress" ${withProgress ? 'checked' : ''} /><span></span></span></label>
-            <p class="small faint">Friends import it under <b>Templates › From a friend</b> (file or JSON code), or just open the link. The file uses the same format as the TrackIt Android app, so it works there too.</p>
+            <p class="small faint">Friends import it with <b>Add project › From JSON</b> (file or JSON code), or just open the link. The file uses the same format as the TrackIt Android app, so it works there too.</p>
           </div>
         </div>`;
     },

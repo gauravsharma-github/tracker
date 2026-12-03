@@ -14,7 +14,7 @@
     title: 'Focus timer',
     render(ctx) {
       const p = sel.activeProject();
-      if (!p) return TI.ui.empty('timer', 'No project yet', 'Create an exam or project to start timing your study.', '<button class="btn primary" data-act="nav" data-to="/templates">Add exam / project</button>');
+      if (!p) return TI.ui.empty('timer', 'No project yet', 'Create an exam or project to start timing your study.', '<button class="btn primary" data-act="add-project">Add exam / project</button>');
       const subjects = sel.subjects(p.id);
       const s = currentSubject(p);
       if (!s) return `<div class="page-head"><h1>Focus timer</h1></div>${TI.ui.empty('menu_book', 'Add a subject first', 'Time is tracked per subject and topic.', '<button class="btn primary" data-act="new-subject">Add subject</button>')}`;

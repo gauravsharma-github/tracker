@@ -25,7 +25,7 @@
         <div class="field"><label>Tags <span class="faint">(choose any – they group projects and roadmaps)</span></label>${tp.html}</div>
         <div class="field"><label>Colour</label><div id="pf-colors">${ui().colorPicker(color)}</div></div>
         <div class="field"><label>Quiz length (Learn, Revision 1, Revision 2 · 80% to pass)</label><div class="seg" id="pf-qlen">${TI.quiz.SIZES.map((k) => `<button data-act="qlen" data-v="${k}" class="${k === qlen ? 'on' : ''}">${k} questions</button>`).join('')}</div></div>
-        ${project ? '' : `<div class="card" style="background:var(--surface-2);margin-top:6px"><div class="row"><span class="ms" style="color:var(--primary-2)">auto_awesome</span><div class="grow small">Want the syllabus filled in? <b>Pick from 1000+ templates</b> or paste one from ChatGPT.</div><button class="btn sm outline" data-act="templates">Browse</button></div></div>`}`,
+        ${project ? '' : `<div class="card" style="background:var(--surface-2);margin-top:6px"><div class="row"><span class="ms" style="color:var(--primary-2)">auto_awesome</span><div class="grow small">Want the syllabus filled in? <b>Paste JSON</b> from ChatGPT, Gemini or Claude, or open a shared file.</div><button class="btn sm outline" data-act="templates">From JSON</button></div></div>`}`,
       footer: `<button class="btn ghost" data-close>Cancel</button><button class="btn primary" data-act="save">${project ? 'Save' : 'Create'}</button>`,
       onMount(a) {
         getTags = tp.mount(a.el);
@@ -33,7 +33,7 @@
           cat(t) { cat = t.dataset.v; a.el.querySelectorAll('#pf-cats .chip').forEach((c) => c.classList.toggle('on', c.dataset.v === cat)); },
           qlen(t) { qlen = +t.dataset.v; a.el.querySelectorAll('#pf-qlen button').forEach((b) => b.classList.toggle('on', b === t)); },
           'pick-color'(t) { color = t.dataset.color; a.el.querySelector('#pf-colors').innerHTML = ui().colorPicker(color); },
-          templates() { a.close(); TI.router.go('/templates'); },
+          templates() { a.close(); setTimeout(() => TI.addProject.json(), 180); },
           save() {
             const name = a.el.querySelector('#pf-name').value.trim();
             if (!name) { a.el.querySelector('#pf-name').focus(); return; }
@@ -247,7 +247,7 @@
     const cur = sel.activeProject();
     const items = [{ heading: 'Exams & projects' }, ...sel.projects().map((p) => ({ label: p.name, dot: p.color, on: cur && p.id === cur.id, trail: U.pctInt(TI.stats.projectRatio(state, p.id)), onClick: () => { actions.setActiveProject(p.id); TI.router.go('/project'); } }))];
     items.push({ sep: true });
-    items.push({ icon: 'add', label: 'Add exam / project', onClick: () => TI.router.go('/templates') });
+    items.push({ icon: 'add', label: 'Add exam / project', onClick: () => TI.addProject.open() });
     items.push({ icon: 'grid_view', label: 'All projects (Dashboard)', onClick: () => TI.router.go('/') });
     if (cur) items.push({ icon: 'quiz', label: 'Quiz questions (CSV)', onClick: () => TI.mcq.csvSheet({ projectId: cur.id }) });
     items.push({ icon: 'tune', label: 'Manage projects', onClick: () => TI.router.go('/projects') });

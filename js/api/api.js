@@ -50,8 +50,6 @@
     async restorePurchase() { await wait(800); return backend().getAccount(); },
     async cancelProForTesting() { return backend().setAccount({ pro: false, plan: null }); },
 
-    // ---- Templates ----
-    async listTemplates() { return TI.templates; },
 
     // ---- Backup files ----
     async exportAll() { const d = backend().snapshot(); delete d.account; return { app: TI.config.appName, version: 1, exportedAt: new Date().toISOString(), data: d }; },

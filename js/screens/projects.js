@@ -23,7 +23,7 @@
       const subjects = active ? sel.subjects(active.id) : [];
       const limit = TI.config.limits;
       return `<div class="topbar"><button class="icon-btn" data-act="back" aria-label="Back">${U.icon('arrow_back')}</button><h1 class="grow">Exams &amp; projects</h1>
-          <div class="actions"><button class="btn primary sm" data-act="nav" data-to="/templates">${U.icon('add')}Add</button></div></div>
+          <div class="actions"><button class="btn primary sm" data-act="add-project">${U.icon('add')}Add</button></div></div>
         <div class="proj-grid">
           <div>
             <div class="set-group-title">All projects ${sel.isPro() ? '' : `<span class="faint" style="text-transform:none;letter-spacing:0;font-weight:500">· ${all.filter((p) => !p.archived).length}/${limit.projects} on the free plan</span>`}</div>

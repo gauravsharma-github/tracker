@@ -148,13 +148,16 @@
   }
 
   const aiPrompt = (topic) => `Create a complete study syllabus for "${topic || '[exam or project name]'}".
-Return ONLY an indented plain-text outline (2 spaces per level), no numbering, no extra text.
-Level 1 = subjects, level 2 = units or chapters, level 3 = topics.
-Example:
-Physics
-  Kinematics
-    Motion in a straight line
-    Projectile motion`;
+Return ONLY valid JSON (no markdown, no code fences, no extra text) in exactly this shape:
+{"title": "<project name>", "child": [
+  {"title": "<subject>", "child": [
+    {"title": "<unit or chapter>", "child": [
+      {"title": "<topic>"}
+    ]}
+  ]}
+]}
+Level 1 = subjects, level 2 = units or chapters, level 3 = topics (small enough to study in one sitting).
+Cover the whole syllabus in a sensible learning order. Use short, clear titles.`;
 
   const aiCardsPrompt = (topic, n = 20) => `Make ${n} flashcards for studying "${topic || '[topic]'}".
 Return ONLY one card per line in the format:

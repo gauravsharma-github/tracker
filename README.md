@@ -136,10 +136,11 @@ Breakpoints live in `css/desktop.css` and `js/core/layout.js`.
 - **Notes:** masonry grid tinted with the subject colour (as in the app), pin, search, filter by subject and by topic, several notes per subject/unit/topic (each card shows where it belongs), clickable links.
 - **Schedule (day view):** plan study blocks on a timeline (click a slot to add), repeat once/daily/weekdays/weekly, mark done, start the timer from a block, “now” line, planned vs. studied time, block reminders.
 - **Insights:** week / month / 3-month ranges, this project or all; time per day stacked by subject, subject split, hours of the day, syllabus completion over time, consistency heatmap, session timeline, streaks.
-- **Templates (“Add Exam/Project”):** search and category tiles (Exam, Programming, Medical), 25 preloaded syllabi with previews, **AI generator** (copy a prompt, paste the outline back), import a template shared by a friend, or start blank. Projects can be shared as a template code or exported as an outline.
+- **Add exam / project** (Dashboard button or tile, project menu): two choices. **From JSON**: type the name, copy the AI prompt (it asks ChatGPT, Gemini or Claude for a `{ "title", "child": [...] }` JSON syllabus), paste the answer – or open a shared `.json` file – and see a live preview of subjects, units and topics before creating. Indented lists, Markdown and numbered lists still work too. **Blank**: name, tags, colour, quiz length. Old `/templates` links open this chooser. (The built-in template library was removed.)
+- **Motivation** (sidebar): opens pranikasharma.com in a new tab.
 - **Share (button on every project):** opens **Options** with two choices, as in the app:
   - **Share Progress:** card with progress, Spent Today / Spent Total / Parts Done and a daily bar chart; light/dark theme and colours; download, copy or share it as a PNG.
-  - **Share Template:** preview the project's subjects (tap **+** to see their topics), then **Share Template as File** (`.json`), **Copy JSON code**, or **Get share link** (the whole template is packed into the link, so no server is needed). Optionally include your progress. The JSON uses the TrackIt Android app's format: `{ "title": "Project", "child": [ { "title": "Subject", "child": [ … ] } ] }`. Friends import it under **Templates › From a friend** (open the .json file or paste the code) or simply open the link.
+  - **Share Template:** preview the project's subjects (tap **+** to see their topics), then **Share Template as File** (`.json`), **Copy JSON code**, or **Get share link** (the whole template is packed into the link, so no server is needed). Optionally include your progress. The JSON uses the TrackIt Android app's format: `{ "title": "Project", "child": [ { "title": "Subject", "child": [ … ] } ] }`. Friends import it with **Add project › From JSON** (open the .json file or paste the code) or simply open the link.
 - **Settings:** connect your Google Sheet (sync status, sync now, open the sheet, connect another device), connect your GitHub repo for attachments (usage, change token), theme (dark/light/system), 12/24-hour, week start, timer lengths, alarm and volume, daily goal, daily reminder with a subtle sound, ambient sound, wallpapers, export/import a JSON backup, export sessions as CSV.
 - **Tracker Pro:** upgrade screen with plans; the free plan limits projects/subjects and locks some sounds, wallpapers and share colours (limits and placeholder prices in `js/config.js`).
 - **Keyboard (desktop):** `Space` start/pause, `S` stop & save, `F` flip clock, `N` new subject, `G` then `D/T/S/C/I/N/P` to jump to a page, `1–4` grade a card, `Esc` close.
@@ -166,7 +167,6 @@ js/
     sheets-backend.js      Backend 2: Google Sheet via Apps Script (cache, offline queue, batched sync)
     storage.js             localStorage with in-memory fallback
     seed.js                Demo data
-    templates-data.js      Template library (indented outlines)
     roadmap-templates.js   Ready-made roadmaps (phases → steps → chapters, with words to match your projects)
   core/
     store.js               State, selectors, actions (optimistic updates → api)
@@ -217,7 +217,6 @@ The UI never touches storage directly. Actions in `js/core/store.js` update stat
 | `signIn(provider)` / `signOut()` | `POST /auth/{provider}` / `POST /auth/logout` |
 | `backupNow()` | not needed once data lives on the server (keep as “sync now”) |
 | `purchasePro(plan)` / `restorePurchase()` | `POST /billing/checkout` / `POST /billing/restore` |
-| `listTemplates()` | `GET /templates?category=&q=` |
 | `exportAll()` / `importAll(json)` | `GET /me/export` / `POST /me/import` |
 
 Collections: `projects`, `subjects`, `nodes`, `sessions`, `cards`, `reviews`, `notes`, `blocks`, `attachments`.
@@ -264,7 +263,6 @@ All of these have free tiers that comfortably cover personal or family use.
 - Without a Google Sheet, data lives only in the browser (attachment files are still in your GitHub repo). The Pro purchase pretends to succeed after a short delay (and isn't needed when you use your own sheet).
 - Reminders and timer alarms fire only while the page is open (in-app toast + browser notification if allowed). Real push needs the backend.
 - The AI template generator and bulk card import work by copying a prompt to ChatGPT/Gemini and pasting the answer back; there is no AI call inside the app.
-- The real app ships 1000+ templates; this build includes 25 real syllabi in `js/api/templates-data.js`.
 
 ## Design notes
 

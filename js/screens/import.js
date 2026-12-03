@@ -28,7 +28,7 @@
       if (!t) return head + TI.ui.empty('link_off', 'No template in this link', 'Ask your friend to share the link again, or the .json file.');
       if (job.key !== t) load(t);
       if (job.status === 'loading') return head + `<div class="boot">Opening the template…</div>`;
-      if (job.status === 'error') return head + TI.ui.empty('error', 'Could not open this template', U.esc(job.error), '<button class="btn primary" data-act="nav" data-to="/templates">Go to templates</button>');
+      if (job.status === 'error') return head + TI.ui.empty('error', 'Could not open this template', U.esc(job.error), '<button class="btn primary" data-act="add-project">Go to templates</button>');
       const c = TI.outline.count(job.tree);
       const done = (() => { let n = 0; const w = (a) => a.forEach((x) => { if (x.done) n++; w(x.children); }); w(job.tree); return n; })();
       const limit = !sel.canAddProject();

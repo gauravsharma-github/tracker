@@ -98,6 +98,8 @@
     back: (el) => TI.router.back((el && el.dataset.fallback) || (['subject', 'notes', 'study', 'flashcards'].includes(TI.router.current.name) ? '/project' : '/')),
     'project-menu': (el) => TI.forms.projectMenu(el),
     'new-project': () => TI.forms.projectForm(),
+    'add-project': () => TI.addProject.open(),
+    'add-project-json': () => TI.addProject.json(),
     'new-subject': () => TI.forms.subjectForm(),
     'subject-expand': (el) => actions.toggleUiFlag('expandedSubjects', el.dataset.id),
     'subject-menu': (el) => subjectMenu(el, el.dataset.id),

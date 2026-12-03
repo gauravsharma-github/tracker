@@ -34,9 +34,8 @@
       <h1>Plan it. Study it. Track it.</h1>
       <p class="muted">Add your exam or project, break the syllabus into units and topics, then track every minute you study.</p>
       <div class="welcome-actions">
-        <button class="btn primary lg" data-act="nav" data-to="/templates">${U.icon('library_add')}Browse 1000+ templates</button>
-        <button class="btn lg" data-act="new-project">${U.icon('add')}Start from scratch</button>
-        <button class="btn ghost lg" data-act="nav" data-to="/templates?ai=1">${U.icon('auto_awesome')}Import from ChatGPT / Gemini</button>
+        <button class="btn primary lg" data-act="add-project-json">${U.icon('data_object')}From JSON (AI or a shared file)</button>
+        <button class="btn lg" data-act="new-project">${U.icon('add')}Blank project</button>
       </div>
       <div class="welcome-steps">
         <div><span class="ms">account_tree</span><b>Create projects</b><span>Subjects, units and topics with progress at every level.</span></div>
