@@ -79,8 +79,11 @@
       const topics = open.reduce((acc, p) => { const f = facts.get(p.id); acc.done += f.prog.done; acc.all += f.prog.leaves; return acc; }, { done: 0, all: 0 });
       const due = U.sum(open, (p) => facts.get(p.id).cards + facts.get(p.id).topicsDue);
       const streak = TI.stats.streaks(state, { type: 'all' });
+      const cd = TI.countdown.html('full');
       return `<div class="page-head"><div><h1>Dashboard</h1><div class="sub">${U.plural(open.length, 'project')}${archived.length ? ` · ${archived.length} archived` : ''}</div></div>
+          ${cd ? `<div class="cd-slot desktop-only">${cd}</div>` : '<div class="grow"></div>'}
           <div class="actions"><button class="btn ghost phone-only" data-act="nav" data-to="/roadmaps">${U.icon('route')}Roadmaps</button>${TI.ui.seg(SORTS, sort, 'ov-sort', 'alt')}<button class="btn primary desktop-only" data-act="nav" data-to="/templates">${U.icon('add')}Add project</button></div></div>
+        ${cd ? `<div class="cd-line phone-only">${TI.countdown.html('compact')}</div>` : ''}
         <div class="kpis ov-kpis">
           ${TI.ui.kpi('today', 'Today', U.fmtDur(TI.stats.allDay(state, today), { noDays: true }), `Goal ${U.fmtMin(state.settings.dailyGoalMin)}`, '#E0AD3C')}
           ${TI.ui.kpi('date_range', 'Last 7 days', U.fmtDur(week, { noDays: true }), `${U.fmtDur(week / 7, { noDays: true })} a day`, '#25AE97')}

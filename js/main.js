@@ -37,6 +37,7 @@
       $tabs.innerHTML = TI.sidebar.renderTabs(c.route);
     }
     current = scr;
+    if (TI.countdown) TI.countdown.paint();
     if (scr.mount) { try { const u = scr.mount($view, c); if (typeof u === 'function') unmount = u; } catch (e) { console.error(e); } }
     if (focusKey) { const el = $view.querySelector(`[data-input="${focusKey}"]`); if (el) { el.focus(); try { el.setSelectionRange(s0, s1); } catch (e) { /* ignore */ } } }
     if (routeKey !== lastKey) { if (lastKey.split('?')[0] !== routeKey.split('?')[0]) window.scrollTo(0, 0); lastKey = routeKey; }
@@ -125,7 +126,7 @@
   };
 
   function findHandler(act) {
-    return (current && current.actions && current.actions[act]) || TI.tree.handlers[act] || TI.attach.handlers[act] || TI.heatmap.handlers[act] || TI.sources.handlers[act] || (TI.screens.cards.actions[act]) || globalActions[act];
+    return (current && current.actions && current.actions[act]) || TI.tree.handlers[act] || TI.attach.handlers[act] || TI.heatmap.handlers[act] || TI.sources.handlers[act] || TI.countdown.handlers[act] || (TI.screens.cards.actions[act]) || globalActions[act];
   }
 
   $app.addEventListener('click', (e) => {
@@ -195,6 +196,7 @@
     TI.layout.onChange(schedule);
     TI.router.onChange(() => { TI.ui.closeMenu(); TI.ui.closeAll(); render(true); });
     render();
+    TI.countdown.start();
     setTimeout(() => TI.reminders.check(), 1500);
     if (linked) TI.ui.toast(linked, { icon: 'cloud_done', duration: 4500 });
     // Ask Chrome to keep this site's data (it can still be wiped by "clear on exit" settings)

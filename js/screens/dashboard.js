@@ -105,6 +105,7 @@
 
       const head = `<div class="dash-head">
         <button class="project-pill" style="--c:${p.color}" data-act="project-menu" aria-haspopup="menu"><span class="ellipsis">${U.esc(p.name)}</span>${U.icon('expand_more')}</button>
+        <div class="cd-slot cd-slot-p desktop-only">${TI.countdown.html('compact')}</div>
         <div class="actions">
           <span class="phone-only">${TI.sync.indicator(true)}</span>
           <button class="icon-btn" data-act="calendar" title="Calendar" aria-label="Calendar">${U.icon('calendar_today')}</button>
@@ -112,7 +113,7 @@
           <button class="icon-btn phone-only" data-act="nav" data-to="/settings" aria-label="Settings">${U.icon('settings')}</button>
           <button class="icon-btn" data-act="share-options" data-id="${p.id}" title="Share" aria-label="Share">${U.icon('share')}</button>
         </div>
-      </div>`;
+      </div>${TI.countdown.cfg().on ? `<div class="cd-line phone-only">${TI.countdown.html('compact')}</div>` : ''}`;
 
       const filters = `<div class="dash-filters">
         <div><div class="stat-label">Filter</div>${TI.ui.seg([{ id: 'all', label: `All (${subjects.length})` }, { id: 'due', label: `Due (${due.length})` }], filter, 'dash-filter')}</div>

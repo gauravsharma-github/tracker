@@ -131,6 +131,8 @@
             </div>`}
             <div class="set-group-title">Sync &amp; backup</div>
             <div class="set-group">${sheetsRows()}</div>
+            <div class="set-group-title">Countdown</div>
+            <div class="set-group">${TI.countdown.settingsRow()}</div>
             <div class="set-group-title">Lock &amp; passphrase</div>
             <div class="set-group" id="set-lock">${TI.lockui.rows()}</div>
             <div class="set-group-title">Organise</div>

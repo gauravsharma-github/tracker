@@ -15,6 +15,7 @@
   .btn.desktop-only { display: inline-flex !important; }
   span.desktop-only { display: inline !important; }
   .kpis.desktop-only { display: grid !important; }
+  .cd-slot.desktop-only { display: flex !important; }
   body { font-size: 14.5px; }
 
   .sidebar {
