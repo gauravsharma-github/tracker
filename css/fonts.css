@@ -38,3 +38,8 @@
 .ms.xs { font-size: 16px; }
 .ms.lg { font-size: 28px; }
 .ms.xl { font-size: 36px; }
+
+/* Open Sans – used by the console view only (loads only when console view is on) */
+@font-face { font-family: 'Open Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/open-sans-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Open Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url('../assets/fonts/open-sans-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Open Sans'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/fonts/open-sans-latin-700-normal.woff2') format('woff2'); }

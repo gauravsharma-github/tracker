@@ -80,6 +80,73 @@
     </aside>`;
   }
 
+  // ---------------- Console view: details panel + subjects table with the topic tree inline ----------------
+  function consoleRender(ctx, p) {
+    const st = TI.stats; const today = U.today();
+    const subjects = sel.subjects(p.id);
+    const due = subjects.filter((s) => st.isSubjectDue(state, s.id));
+    const filter = state.ui.dashFilter === 'due' ? 'due' : 'all';
+    const list = filter === 'due' ? due : subjects;
+    const prog = st.projectProgress(state, p.id); const ratio = st.projectRatio(state, p.id);
+    const total = st.projectTime(state, p.id); const streak = st.streaks(state, { type: 'project', id: p.id });
+    const dueCards = U.sum(subjects, (s) => st.dueCards(state, s.id).length);
+    const dueTopics = U.sum(subjects, (s) => st.dueTopics(state, s.id).length);
+    const goal = state.settings.dailyGoalMin * 60; const todaySec = st.projectDay(state, p.id, today);
+    const tags = TI.tags.ofProject(p); const canAdd = sel.canAddSubject(p.id);
+    const t = TI.timer;
+    const row = (s) => {
+      const q = st.subjectProgress(state, s.id); const r = st.subjectRatio(state, s.id);
+      const open = !!state.ui.expandedSubjects[s.id];
+      const dT = st.dueTopics(state, s.id).length; const dC = st.dueCards(state, s.id).length;
+      const running = t.isActive() && t.state.subjectId === s.id;
+      const stt = r >= 0.999 && q.leaves ? ['ok', 'check_circle', 'Mastered'] : dT ? ['bad', 'error', `${dT} due`] : q.started || q.done ? ['info', 'timelapse', 'In progress'] : ['none', 'radio_button_unchecked', 'Not started'];
+      return `<tr class="${open ? 'is-open' : ''}" data-act="subject-expand" data-id="${s.id}" aria-expanded="${open}">
+          <td><span class="con-exp">${U.icon(open ? 'expand_more' : 'chevron_right')}</span><span class="con-dot" style="background:${s.color}"></span><a href="#/subject/${s.id}" data-act="nav" data-to="/subject/${s.id}" style="font-weight:600">${U.esc(s.name)}</a><span class="row-ics">${TI.attach.iconsHtml(s.id, null)}</span></td>
+          <td><div class="con-pbar"><i><b style="width:${(r * 100).toFixed(1)}%;background:${s.color}"></b></i><span>${U.pctInt(r)}</span></div><div class="con-mini">${q.done} of ${U.plural(q.leaves, 'topic')} mastered</div></td>
+          <td class="tabular nowrap">${U.fmtDur(st.subjectTime(state, s.id), { noDays: true })}</td>
+          <td><span class="con-st ${stt[0]}">${U.icon(stt[1], 'xs')} ${stt[2]}</span>${dC ? ` <a class="con-tag" href="#/study/${s.id}" data-act="nav" data-to="/study/${s.id}">${U.plural(dC, 'card')}</a>` : ''}</td>
+          <td class="nowrap" style="text-align:right"><button class="btn sm con-play ${running ? 'primary' : ''}" data-act="subject-play" data-id="${s.id}" aria-label="Study ${U.esc(s.name)}" title="${running ? 'Timer running' : 'Start the timer'}">${U.icon(running ? 'graphic_eq' : 'play_arrow', 'fill')}<span class="con-wide">${running ? 'Running' : 'Study'}</span></button><button class="icon-btn sm muted" data-act="subject-menu" data-id="${s.id}" aria-label="More for ${U.esc(s.name)}">${U.icon('more_vert')}</button></td>
+        </tr>${open ? `<tr class="con-sub"><td colspan="5"><div class="subject-body" style="--c:${s.color}">${TI.tree.render(s.id, { showPlay: true })}</div></td></tr>` : ''}`;
+    };
+    const empty = filter === 'due' ? 'No overdue topics or flashcards in this project.' : 'No subjects yet. Subjects hold units, chapters and topics.';
+    return `<div class="page-head"><div><h1>${U.esc(p.name)}</h1><div class="sub">${tags.length ? `${TI.tags.chips(tags, 4)} · ` : ''}${U.plural(subjects.length, 'subject')} · ${U.plural(prog.leaves, 'topic')}</div></div>
+        <div class="actions">
+          <button class="btn" data-act="calendar">${U.icon('calendar_today')}Calendar</button>
+          <button class="btn" data-act="share-options" data-id="${p.id}">${U.icon('share')}Share</button>
+          <button class="btn" data-act="project-menu" aria-haspopup="menu">Actions ${U.icon('arrow_drop_down')}</button>
+          <button class="btn primary" data-act="new-subject">${canAdd ? '' : U.icon('crown', 'fill')}Add subject</button>
+        </div></div>
+      <section class="con-box" style="margin-bottom:20px">
+        <div class="con-bhead"><h2>Details</h2></div>
+        <div class="con-kv five">
+          <div><div class="l">Completed</div><div class="v" style="color:var(--primary)">${U.pct(ratio, 1)}</div><div class="s">${prog.done} of ${prog.leaves} topics mastered</div></div>
+          <div><div class="l">Time spent</div><div class="v">${U.fmtDur(total, { noDays: true })}</div><div class="s">${U.plural(streak.activeDays, 'active day')}</div></div>
+          <div><div class="l">Today</div><div class="v">${U.fmtDur(todaySec, { noDays: true })}</div><div class="s">${goal ? `${U.pctInt(Math.min(1, todaySec / goal))} of ${U.fmtMin(state.settings.dailyGoalMin)} goal` : 'No daily goal'}</div></div>
+          <div><div class="l">Streak</div><div class="v">${U.plural(streak.current, 'day')}</div><div class="s">Best: ${U.plural(streak.best, 'day')}</div></div>
+          <div><div class="l">Due now</div><div class="v" style="color:${dueTopics + dueCards ? 'var(--danger)' : 'inherit'}">${dueTopics + dueCards}</div><div class="s">${U.plural(dueTopics, 'topic')} · ${U.plural(dueCards, 'card')}</div></div>
+        </div>
+      </section>
+      <div class="con-grid">
+        <div class="con-s8" style="display:flex;flex-direction:column;gap:20px;min-width:0">
+          <section class="con-box" style="overflow:hidden">
+            <div class="con-bhead"><h2>Subjects <span class="sub">(${list.length}${filter === 'due' ? ` of ${subjects.length}` : ''})</span></h2>
+              <div class="con-tools">${TI.ui.seg([{ id: 'all', label: `All (${subjects.length})` }, { id: 'due', label: `Due (${due.length})` }], filter, 'dash-filter')}</div></div>
+            <div style="overflow-x:auto"><table class="con-table con-subjects">
+              <colgroup><col /><col style="width:176px" /><col style="width:84px" /><col style="width:128px" /><col class="c-act" /></colgroup>
+              <thead><tr><th>Subject</th><th>Progress</th><th>Time</th><th>Status</th><th style="text-align:right"><span class="sr">Actions</span></th></tr></thead>
+              <tbody>${list.map(row).join('') || `<tr><td colspan="5" class="con-empty">${empty}</td></tr>`}</tbody>
+            </table></div>
+            <div class="con-foot"><span class="faint">Click a subject row to see its units and topics. Tick a stage to log progress.</span></div>
+          </section>
+          <section class="con-box">
+            <div class="con-bhead"><h2>Last 21 days</h2><span class="sub">Time studied each day · click a day for details</span></div>
+            <div class="con-strip">${TI.ui.dateStrip({ count: 21, fn: (d) => st.projectDay(state, p.id, d), color: p.color })}</div>
+          </section>
+        </div>
+        <div class="con-s4 con-aside">${rightPanel(p, subjects)}</div>
+      </div>`;
+  }
+
   const screen = {
     title: 'Project',
     welcome,
@@ -88,6 +155,7 @@
       if (ctx.params[0] && sel.project(ctx.params[0]) && state.settings.activeProjectId !== ctx.params[0]) setTimeout(() => actions.setActiveProject(ctx.params[0]), 0);
       const p = (ctx.params[0] && sel.project(ctx.params[0])) || sel.activeProject();
       if (!p) return welcome();
+      if (ctx.console) return consoleRender(ctx, p);
       const st = TI.stats;
       const subjects = sel.subjects(p.id);
       const due = subjects.filter((s) => st.isSubjectDue(state, s.id));

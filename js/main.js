@@ -6,11 +6,13 @@
   const $view = document.getElementById('view');
   const $side = document.getElementById('sidebar');
   const $tabs = document.getElementById('bottomnav');
+  const $ctop = document.getElementById('ctop');
+  const $crumb = document.getElementById('ccrumb');
   let current = null; let unmount = null; let lastKey = ''; let queued = false;
 
   const go = (to) => TI.router.go(to);
   const screenFor = (r) => TI.screens[r.name] || TI.screens.home;
-  const ctx = () => { const r = TI.router.current; return { route: r, params: r.params, query: r.query, desktop: TI.layout.isDesktop(), wide: TI.layout.isWide() }; };
+  const ctx = () => { const r = TI.router.current; return { route: r, params: r.params, query: r.query, desktop: TI.layout.isDesktop(), wide: TI.layout.isWide(), console: TI.uiview.active() }; };
 
   function render(force = false) {
     queued = false;
@@ -23,6 +25,7 @@
     const routeKey = c.route.path + '?' + JSON.stringify(c.query);
     if (unmount) { try { unmount(); } catch (e) { console.error(e); } unmount = null; }
     TI.theme.apply(state.settings.theme);
+    const con = TI.uiview.apply();
     $app.classList.toggle('fullscreen', !!scr.fullscreen);
     $app.classList.toggle('no-nav', !!(scr.fullscreen || scr.hideNav));
     $app.dataset.screen = c.route.name;
@@ -33,8 +36,9 @@
     }
     $view.innerHTML = html;
     if (!scr.fullscreen) {
-      $side.innerHTML = TI.sidebar.render(c.route);
+      $side.innerHTML = con ? TI.console.nav(c.route) : TI.sidebar.render(c.route);
       $tabs.innerHTML = TI.sidebar.renderTabs(c.route);
+      TI.console.paint(c.route, $ctop, $crumb);
     }
     current = scr;
     if (TI.countdown) TI.countdown.paint();
@@ -120,6 +124,8 @@
     'ambient-menu': (el) => TI.timerCard.ambientMenu(el),
     'clock-open': (el) => openClock(el.dataset.subject || TI.timer.state.subjectId),
     'lock-now': () => TI.vault.lock(),
+    'ui-classic': () => { TI.uiview.set('classic'); TI.ui.toast('Classic view on. Switch back any time from the sidebar or Settings.', { icon: 'view_sidebar', duration: 4000 }); },
+    'ui-console': () => { TI.uiview.set('console'); },
     'theme-toggle': () => { const next = TI.theme.current() === 'dark' ? 'light' : 'dark'; actions.updateSettings({ theme: next }); TI.theme.apply(next); },
     'note-open': (el) => TI.screens.notes.edit(el.dataset.id),
     'share-options': (el) => TI.shareTpl.openOptions(el.dataset.id),

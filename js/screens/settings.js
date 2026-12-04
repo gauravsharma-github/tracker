@@ -143,6 +143,7 @@
             <div class="set-group" id="set-gh">${githubRows()}</div>
             <div class="set-group-title">Appearance</div>
             <div class="set-group">
+              ${TI.uiview.available() ? `<div class="set-row" id="set-view">${U.icon('view_quilt')}<div class="txt"><div class="ttl">Layout</div><div class="sub">Saved on this device. Phones always use the classic view.</div></div>${TI.ui.seg([{ id: 'console', label: 'Console' }, { id: 'classic', label: 'Classic' }], TI.uiview.pref(), 'set-view', 'alt')}</div>` : ''}
               <div class="set-row">${U.icon('contrast')}<div class="txt"><div class="ttl">Theme</div></div>${TI.ui.seg([{ id: 'dark', label: 'Dark' }, { id: 'light', label: 'Light' }, { id: 'system', label: 'System' }], st.theme, 'set-theme', 'alt')}</div>
               <div class="set-row">${U.icon('schedule')}<div class="txt"><div class="ttl">Time format</div></div>${TI.ui.seg([{ id: '12', label: '12-hour' }, { id: '24', label: '24-hour' }], st.h12 ? '12' : '24', 'set-h12', 'alt')}</div>
               <div class="set-row">${U.icon('date_range')}<div class="txt"><div class="ttl">Week starts on</div></div>${TI.ui.seg([{ id: '1', label: 'Monday' }, { id: '0', label: 'Sunday' }], String(st.weekStart), 'set-week', 'alt')}</div>
@@ -192,6 +193,7 @@
     actions: {
       ...TI.lockui.handlers,
       step,
+      'set-view': (el) => { if (el.dataset.v !== TI.uiview.pref()) TI.uiview.set(el.dataset.v); },
       'set-theme': (el) => { actions.updateSettings({ theme: el.dataset.v }); TI.theme.apply(el.dataset.v); },
       'set-h12': (el) => actions.updateSettings({ h12: el.dataset.v === '12' }),
       'set-week': (el) => actions.updateSettings({ weekStart: +el.dataset.v }),

@@ -113,6 +113,18 @@ Attach **several PDFs** (up to 25 MB each) and **several recordings** (up to abo
 - **1024px and wider:** desktop dashboard with a left sidebar (project switcher, navigation with counts, subjects, a mini timer while one is running, Settings, Go Pro and a theme switch). Sheets become centred dialogs.
 - **1280px and wider:** the dashboard adds a right-hand panel (today vs. goal, up next, flashcards due, recent notes).
 
+### Console view (laptop and desktop)
+
+From 1024px wide, Tracker opens in the **console view** by default: a dark top bar (search with **Alt+S**, the LWD countdown, the running timer, sync state, a bell with everything due, a theme switch and Settings), a side menu grouped into Study, Progress, Subjects and More, and breadcrumbs above every page. Pages sit on rounded white (or dark) panels with tables, a key-value Today panel and orange primary buttons.
+
+- **Switch views:** *Classic view* in the top bar, *Console view* at the bottom of the classic sidebar, or **Settings › Appearance › Layout**. The choice is saved on this device only.
+- **Phones (below 1024px)** always use the classic view.
+- **Dashboard (console):** a due-for-revision banner, a Today panel, a projects table (find, tag filter, sort by name / progress / last studied), the LWD countdown panel with notice-period progress, the activity heatmap and a *Due for revision* list.
+- **Project view (console):** a Details panel, a subjects table (click a row to open its units and topics and tick stages in place), the last 21 days, and the usual side panels.
+- Other pages use the console frame and styling now; their own console layouts come in the next updates.
+
+Files: `js/core/uiview.js` (which view is on), `js/components/console.js` (top bar, side menu, breadcrumbs, search) and `css/console.css` (colours for light and dark, layout, tables).
+
 Breakpoints live in `css/desktop.css` and `js/core/layout.js`.
 
 ## Features
@@ -150,12 +162,13 @@ Breakpoints live in `css/desktop.css` and `js/core/layout.js`.
 ```
 index.html                 App shell; loads the CSS and the scripts in order
 css/
-  fonts.css                Self-hosted Inter + Material Symbols Rounded (icons, FILL axis)
+  fonts.css                Self-hosted Inter, Open Sans (console view) + Material Symbols Rounded (icons, FILL axis)
   tokens.css               Colours, radii, dark & light theme variables
   base.css                 Reset, phone frame, top bar, bottom tabs, buttons, inputs
   components.css           Rings, bars, chips, date strip, subject cards, tree, timer, overlays, charts…
   screens.css              Per-screen layout (phone first), flip clock
   desktop.css              Sidebar + desktop/wide grids, centred dialogs
+  console.css              Console view: top bar, side menu, breadcrumbs, panels and tables (light + dark)
 js/
   config.js                App name, palette, categories, timer defaults, sounds, limits, Pro plans
   main.js                  Boot, routing → screens, rendering, click/input delegation, shortcuts
@@ -178,12 +191,14 @@ js/
     roadmaps.js            Roadmap progress, create from template / JSON, export, step & chapter edits
     timer.js               Pomodoro / stopwatch engine (persists across reloads)
     sound.js               Alarm, reminder and ambient sounds (Web Audio, no files)
+    uiview.js              Console or classic view (per device; phones always classic)
     router.js, theme.js, layout.js, reminders.js, util.js
   components/              overlays (sheets, dialogs, menus, toasts), ui helpers, charts, forms,
                            syllabus tree, timer card, wallpapers, sync (Google Sheet UI),
                            attachments (icons, upload, manage, GitHub set-up),
                            template-share (JSON export, share links), sidebar / bottom tabs,
-                           lock-ui (Settings › Lock & passphrase), countdown (LWD countdown)
+                           lock-ui (Settings › Lock & passphrase), countdown (LWD countdown),
+                           console (console view top bar, side menu, breadcrumbs, search)
   screens/                 overview (Dashboard: all projects), roadmaps (list + one roadmap), dashboard (project view), subject,
                            focus, flipclock, flashcards, study, notes, schedule, insights,
                            templates, share, share-template, import (share links),
@@ -272,4 +287,4 @@ The app name, tagline, prices and limits live in `js/config.js`. The app is bran
 
 ## Credits
 
-Inter (SIL Open Font License) and Material Symbols Rounded (Apache 2.0, subset to the icons used), bundled in `assets/fonts` with their licences.
+Inter and Open Sans (SIL Open Font License) and Material Symbols Rounded (Apache 2.0, subset to the icons used), bundled in `assets/fonts` with their licences.

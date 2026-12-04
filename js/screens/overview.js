@@ -48,6 +48,85 @@
     </div>`;
   }
 
+  // ---------------- Console view: panels and a projects table ----------------
+  function statusOf(f) {
+    if (f.prog.leaves && f.ratio >= 0.999) return ['ok', 'check_circle', 'Mastered'];
+    if (f.topicsDue) return ['bad', 'error', `${f.topicsDue} due`];
+    if (f.prog.started || f.total) return ['info', 'timelapse', 'In progress'];
+    return ['none', 'radio_button_unchecked', 'Not started'];
+  }
+  function dueList(open) {
+    const out = []; const today = U.today();
+    open.forEach((p) => sel.subjects(p.id).forEach((s) => TI.stats.dueTopics(state, s.id).forEach((n) => {
+      const k = TI.stages.stageOf(n); const over = n.stageDue && n.stageDue < today;
+      out.push({ n, s, p, over, label: k >= 1 && k < TI.stages.N ? TI.stages.SHORT[k] : 'Due' });
+    })));
+    return out.sort((a, b) => (b.over - a.over) || String(a.n.stageDue || a.n.due || '').localeCompare(String(b.n.stageDue || b.n.due || '')));
+  }
+  function consoleRender(ctx, d) {
+    const { open, openAll, archived, facts, order, sort, ftag, usedTags, untagged, streak } = d;
+    const topics = openAll.reduce((acc, p) => { const f = facts.get(p.id); acc.done += f.prog.done; acc.all += f.prog.leaves; return acc; }, { done: 0, all: 0 });
+    const today = U.today(); const q = (state.ui.ovQ || '').trim().toLowerCase();
+    const rows = order(open).filter((p) => !q || p.name.toLowerCase().includes(q) || TI.tags.ofProject(p).some((t) => t.name.toLowerCase().includes(q)));
+    const current = sel.activeProject();
+    const due = dueList(openAll); const cardsDue = U.sum(openAll, (p) => facts.get(p.id).cards);
+    const todayT = TI.stats.allDay(state, today); const goal = (state.settings.dailyGoalMin || 0) * 60;
+    const th = (id, label) => `<th><button data-act="ov-sort" data-v="${id}" aria-label="Sort by ${label}">${label}${sort === id ? U.icon(id === 'name' ? 'arrow_upward' : 'arrow_downward') : ''}</button></th>`;
+    const cdc = TI.countdown.cfg();
+    let cdBox = '';
+    if (cdc.on && cdc.end) {
+      const fx = TI.countdown.facts(); const gone = Math.round(Math.min(1, Math.max(0, (Date.now() - (cdc.start ? U.parseDay(cdc.start) : Date.now())) / Math.max(1, new Date(cdc.end).getTime() - (cdc.start ? U.parseDay(cdc.start) : Date.now())))) * 100);
+      cdBox = `<section class="con-box con-s4">
+        <div class="con-bhead"><h2>${U.esc(cdc.label || 'LWD')} countdown</h2><span class="grow"></span><button class="btn sm ghost" data-act="cd-edit">Edit</button></div>
+        <div class="con-cd">
+          <div class="small muted" style="margin:-6px 0 12px">${U.esc(new Date(cdc.end).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }))}</div>
+          ${TI.countdown.html('full')}
+          ${cdc.start ? `<div class="con-np"><div class="row"><span>Notice period</span><span class="faint">${gone}% gone</span></div><i><b style="width:${gone}%"></b></i></div>` : ''}
+          <dl><dt>Working days left</dt><dd>${fx.dd.work}</dd><dt>Weekend days left</dt><dd>${fx.dd.weekend}</dd><dt>Topics left</dt><dd>${fx.left}</dd><dt>Needed per day</dt><dd>${fx.left ? `${fx.perDay >= 10 ? Math.round(fx.perDay) : fx.perDay.toFixed(1)} topics` : '–'}</dd></dl>
+        </div></section>`;
+    }
+    return `<div class="page-head"><div><h1>Dashboard</h1><div class="sub">${U.plural(openAll.length, 'project')}${archived.length ? ` · ${archived.length} archived` : ''}</div></div>
+        <div class="actions"><button class="btn" data-act="nav" data-to="/roadmaps">Roadmaps</button><button class="btn primary" data-act="add-project">Add project</button></div></div>
+      ${due.length ? `<div class="con-flash" role="status">${U.icon('info')}<span class="grow"><b>${U.plural(due.length, 'topic')} ${due.length === 1 ? 'is' : 'are'} due for revision${cardsDue ? `, plus ${U.plural(cardsDue, 'flashcard')}` : ''}.</b> Revise them before starting new topics.</span><button class="btn sm" data-act="nav" data-to="/schedule">View schedule</button></div>` : ''}
+      <section class="con-box" style="margin-bottom:20px">
+        <div class="con-bhead"><h2>Today</h2><span class="sub">${U.esc(new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))}</span></div>
+        <div class="con-kv">
+          <div><div class="l">Studied today</div><div class="v" style="color:var(--primary)">${U.fmtDur(todayT, { noDays: true }) || '0m'}</div><div class="s">${goal ? (todayT >= goal ? `<span class="con-st ok">● Goal of ${U.fmtMin(state.settings.dailyGoalMin)} reached</span>` : `Goal ${U.fmtMin(state.settings.dailyGoalMin)} · ${U.pctInt(todayT / goal)}`) : 'No daily goal set'}</div></div>
+          <div><div class="l">Streak</div><div class="v">${U.plural(streak.current, 'day')}</div><div class="s">Best: ${U.plural(streak.best, 'day')}</div></div>
+          <div><div class="l">Due now</div><div class="v" style="color:${due.length + cardsDue ? 'var(--danger)' : 'inherit'}">${due.length + cardsDue}</div><div class="s">${U.plural(due.length, 'topic')} · ${U.plural(cardsDue, 'card')}</div></div>
+          <div><div class="l">Topics mastered</div><div class="v">${topics.done}</div><div class="s">of ${topics.all} across ${U.plural(openAll.length, 'project')}</div></div>
+        </div>
+      </section>
+      <div class="con-grid">
+        <section class="con-box con-stretch ${cdBox ? 'con-s8' : 'con-s12'}" style="overflow:hidden">
+          <div class="con-bhead"><h2>Projects <span class="sub">(${rows.length}${rows.length !== openAll.length ? ` of ${openAll.length}` : ''})</span></h2>
+            <div class="con-tools">
+              <input class="input" type="search" placeholder="Find projects" value="${U.esc(state.ui.ovQ || '')}" data-input="ov-q" aria-label="Find projects" style="width:180px" />
+              ${usedTags.length ? `<select class="select" data-change="ov-tag" aria-label="Filter by tag"><option value="">All tags</option>${usedTags.map((t) => `<option value="${t.id}" ${ftag === t.id ? 'selected' : ''}>${U.esc(t.name)}</option>`).join('')}${untagged ? `<option value="_none" ${ftag === '_none' ? 'selected' : ''}>No tag</option>` : ''}</select>` : ''}
+              <button class="icon-btn sm muted" data-act="ov-tags" title="Manage tags" aria-label="Manage tags">${U.icon('tune')}</button>
+            </div></div>
+          <div style="overflow-x:auto"><table class="con-table con-projects">
+            <colgroup><col /><col style="width:120px" /><col style="width:150px" /><col style="width:124px" /><col style="width:112px" /><col style="width:48px" /></colgroup>
+            <thead><tr>${th('name', 'Name')}<th>Tags</th>${th('progress', 'Progress')}<th>Status</th>${th('recent', 'Last studied')}<th><span class="sr">Actions</span></th></tr></thead>
+            <tbody>${rows.map((p) => { const f = facts.get(p.id); const st = statusOf(f); const tags = TI.tags.ofProject(p); return `<tr class="${current && current.id === p.id ? 'is-active' : ''}" data-act="ov-open" data-id="${p.id}">
+              <td><a href="#/project" data-act="ov-open" data-id="${p.id}" style="font-weight:600">${U.esc(p.name)}</a>${current && current.id === p.id ? '<span class="badge blue">Current</span>' : ''}</td>
+              <td class="con-tags">${tags.length ? TI.tags.chips(tags, 1) : '<span class="faint">—</span>'}</td>
+              <td><div class="con-pbar"><i><b style="width:${(f.ratio * 100).toFixed(1)}%;background:${p.color}"></b></i><span>${U.pctInt(f.ratio)}</span></div></td>
+              <td><span class="con-st ${st[0]}">${U.icon(st[1], 'xs')} ${st[2]}</span></td>
+              <td class="muted nowrap" title="${f.today ? `Today: ${U.fmtDur(f.today, { noDays: true })}` : ''}">${f.updated ? U.timeAgo(f.updated) : '—'}</td>
+              <td><button class="icon-btn sm muted" data-act="ov-menu" data-id="${p.id}" aria-label="More for ${U.esc(p.name)}">${U.icon('more_vert')}</button></td></tr>`; }).join('') || `<tr><td colspan="6" class="con-empty">${q || ftag ? 'No projects match.' : 'No projects yet.'}</td></tr>`}</tbody>
+          </table></div>
+          ${archived.length ? `<details class="con-foot" style="display:block"><summary style="cursor:pointer">Archived (${archived.length})</summary><div style="margin-top:8px">${order(archived).map((p) => `<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><a href="#/project" data-act="ov-open" data-id="${p.id}" class="grow ellipsis">${U.esc(p.name)}</a><span class="faint small">${U.pctInt(facts.get(p.id).ratio)}</span><button class="icon-btn sm muted" data-act="ov-menu" data-id="${p.id}" aria-label="More">${U.icon('more_vert')}</button></div>`).join('')}</div></details>` : ''}
+        </section>
+        ${cdBox}
+        <div class="con-s8 con-heat">${TI.heatmap.render('all', { weeks: ctx.wide ? 40 : 30, title: 'Study activity · all projects' })}</div>
+        <section class="con-box con-s4">
+          <div class="con-bhead"><h2>Due for revision</h2>${due.length > 8 ? `<span class="sub">8 of ${due.length}</span>` : ''}</div>
+          ${due.length ? `<div class="con-list">${due.slice(0, 8).map((x) => `<div><span class="t"><a href="#/subject/${x.s.id}" data-act="con-subj" data-id="${x.s.id}">${U.esc(x.n.title)}</a><small>${U.esc(x.p.name)} › ${U.esc(x.s.name)}</small></span><span class="con-tag" style="color:${x.over ? 'var(--danger)' : 'var(--warning)'}">${x.over ? 'Overdue · ' : ''}${x.label}</span></div>`).join('')}</div>` : '<div class="con-empty">Nothing due. Nice work.</div>'}
+        </section>
+      </div>`;
+  }
+
   const screen = {
     title: 'Dashboard',
     render(ctx) {
@@ -79,6 +158,7 @@
       const topics = open.reduce((acc, p) => { const f = facts.get(p.id); acc.done += f.prog.done; acc.all += f.prog.leaves; return acc; }, { done: 0, all: 0 });
       const due = U.sum(open, (p) => facts.get(p.id).cards + facts.get(p.id).topicsDue);
       const streak = TI.stats.streaks(state, { type: 'all' });
+      if (ctx.console) return consoleRender(ctx, { all, open, openAll, archived, facts, order, sort, ftag, usedTags, untagged, streak, topics });
       const cd = TI.countdown.html('full');
       return `<div class="page-head"><div><h1>Dashboard</h1><div class="sub">${U.plural(open.length, 'project')}${archived.length ? ` · ${archived.length} archived` : ''}</div></div>
           ${cd ? `<div class="cd-slot desktop-only">${cd}</div>` : '<div class="grow"></div>'}
@@ -104,7 +184,11 @@
       'ov-sort': (el) => actions.setUi({ ovSort: el.dataset.v }),
       'ov-tag': (el) => actions.setUi({ ovTag: el.dataset.v }),
       'ov-tags': () => TI.tags.manage(),
+      'con-subj': (el) => { const sj = sel.subject(el.dataset.id); if (sj) { actions.setActiveProject(sj.projectId); TI.router.go('/subject/' + sj.id); } },
+      'cd-edit': () => TI.countdown.editSheet(),
     },
+    inputs: { 'ov-q': (el) => actions.setUi({ ovQ: el.value }) },
+    changes: { 'ov-tag': (el) => actions.setUi({ ovTag: el.value }) },
   };
   TI.screens.home = screen;
 })(window.TI);

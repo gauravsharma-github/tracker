@@ -51,6 +51,7 @@
         ${miniTimer()}
         ${TI.sync.indicator()}
         <button class="sb-link ${active === 'settings' ? 'on' : ''}" data-act="nav" data-to="/settings">${U.icon('settings')}<span class="grow">Settings</span></button>
+        <button class="sb-link sb-view" data-act="ui-console" role="switch" aria-checked="false" title="Switch to the console view">${U.icon('view_quilt')}<span class="grow">Console view</span><span class="sb-toggle" aria-hidden="true"></span></button>
         ${sel.isPro() ? '' : `<button class="sb-link pro" data-act="nav" data-to="/pro">${U.icon('crown', 'fill')}<span class="grow">Go Pro</span></button>`}
         ${TI.vault && TI.vault.enabled() ? `<button class="sb-link" data-act="lock-now" title="Lock Tracker now">${U.icon('lock')}<span class="grow">Lock</span></button>` : ''}
         <button class="sb-link" data-act="theme-toggle">${U.icon(theme === 'dark' ? 'light_mode' : 'dark_mode')}<span class="grow">${theme === 'dark' ? 'Light mode' : 'Dark mode'}</span></button>

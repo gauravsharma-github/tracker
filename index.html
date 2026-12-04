@@ -19,11 +19,14 @@
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/screens.css" />
   <link rel="stylesheet" href="css/desktop.css" />
+  <link rel="stylesheet" href="css/console.css" />
 </head>
 <body>
   <div id="app" class="app">
+    <header id="ctop" class="ctop" aria-label="Top bar"></header>
     <aside id="sidebar" class="sidebar" aria-label="Main navigation"></aside>
     <main id="main" class="main">
+      <div id="ccrumb" class="ccrumb"></div>
       <div id="view" class="view"></div>
     </main>
     <nav id="bottomnav" class="bottomnav" aria-label="Tabs"></nav>
@@ -61,6 +64,7 @@
   <script src="js/core/router.js"></script>
   <script src="js/core/theme.js"></script>
   <script src="js/core/layout.js"></script>
+  <script src="js/core/uiview.js"></script>
   <script src="js/core/reminders.js"></script>
 
   <script src="js/components/overlays.js"></script>
@@ -82,6 +86,7 @@
   <script src="js/components/countdown.js"></script>
   <script src="js/components/template-share.js"></script>
   <script src="js/components/sidebar.js"></script>
+  <script src="js/components/console.js"></script>
 
   <script src="js/screens/overview.js"></script>
   <script src="js/screens/roadmaps.js"></script>
